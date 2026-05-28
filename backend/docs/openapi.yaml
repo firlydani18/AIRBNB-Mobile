@@ -1,0 +1,55 @@
+openapi: 3.0.3
+info:
+  title: Mobile Airbnb API
+  version: 1.0.0
+  description: Portfolio-grade Airbnb-like backend API.
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+  /api/v1/auth/register:
+    post:
+      summary: Register user
+  /api/v1/auth/login:
+    post:
+      summary: Login user
+  /api/v1/auth/refresh:
+    post:
+      summary: Refresh token
+  /api/v1/auth/logout:
+    post:
+      summary: Logout user
+  /api/v1/properties:
+    get:
+      summary: List properties
+    post:
+      summary: Create property
+  /api/v1/properties/{id}:
+    get:
+      summary: Get property detail
+    put:
+      summary: Update property
+    delete:
+      summary: Delete property
+  /api/v1/bookings:
+    get:
+      summary: List authenticated user bookings
+    post:
+      summary: Create booking
+  /api/v1/reviews:
+    post:
+      summary: Create review
+  /api/v1/reviews/{propertyId}:
+    get:
+      summary: List property reviews
+  /api/v1/chat:
+    get:
+      summary: Fetch conversation with peer_id
+  /api/v1/chat/send:
+    post:
+      summary: Send chat message

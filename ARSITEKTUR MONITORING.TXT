@@ -1,0 +1,469 @@
+# PROMPT MONITORING & ALERTING — CLONE AIRBNB (GOLANG + FLUTTER)
+
+```txt id="m31m1r"
+Buat sistem monitoring, observability, logging, metrics, tracing, dan alerting lengkap untuk aplikasi clone Airbnb berbasis Golang + Flutter dengan arsitektur monolith clean architecture yang berjalan menggunakan Docker Compose di VPS kecil.
+
+Tujuan:
+- Monitoring resource server
+- Monitoring performa aplikasi
+- Monitoring database
+- Monitoring queue
+- Monitoring API
+- Monitoring realtime websocket
+- Monitoring error
+- Monitoring payment
+- Alert otomatis ke WhatsApp
+- Dashboard Grafana modern
+- Low resource monitoring stack
+- Production-like observability untuk portfolio
+
+=====================================================
+STACK MONITORING
+=====================================================
+
+Gunakan stack berikut:
+
+- Grafana
+- Prometheus
+- Loki
+- Promtail
+- Node Exporter
+- PostgreSQL Exporter
+- Redis Exporter
+- cAdvisor
+- Alertmanager
+- n8n
+- Docker Compose
+
+OPTIONAL:
+- Tempo tracing
+- Jaeger tracing
+
+=====================================================
+MONITORING SERVER RESOURCE
+=====================================================
+
+Monitor VPS/server:
+
+- CPU usage
+- RAM usage
+- Disk usage
+- Disk IO
+- Network traffic
+- Container usage
+- Docker container restart
+- VPS uptime
+- Load average
+- Process monitoring
+
+Buat alert jika:
+- CPU > 80%
+- RAM > 85%
+- Disk > 90%
+- Container restart > 3x
+- VPS down
+- Network spike abnormal
+
+=====================================================
+MONITORING GOLANG APPLICATION
+=====================================================
+
+Monitor backend Golang:
+
+- Request per second
+- API latency
+- Response time
+- Slow endpoint
+- Error rate
+- Panic error
+- HTTP status monitoring
+- Goroutine count
+- Memory leak
+- WebSocket connection count
+- JWT auth failed
+- Upload failure
+- Payment callback failure
+
+Buat metrics Prometheus custom:
+- booking_created_total
+- payment_success_total
+- payment_failed_total
+- websocket_active_users
+- active_search_request
+- api_request_duration
+- auth_failed_total
+
+=====================================================
+MONITORING DATABASE POSTGRESQL
+=====================================================
+
+Monitor PostgreSQL:
+
+- Active connection
+- Slow query
+- Query duration
+- DB size
+- Lock query
+- Deadlock
+- Cache hit ratio
+- Transaction rate
+- Replication lag (optional)
+
+Alert:
+- Connection > 80%
+- Slow query > 3 seconds
+- Database down
+- Query spike abnormal
+
+=====================================================
+MONITORING REDIS
+=====================================================
+
+Monitor Redis:
+
+- Memory usage
+- Cache hit
+- Cache miss
+- Connected client
+- Redis down
+- Eviction count
+
+=====================================================
+MONITORING QUEUE
+=====================================================
+
+Jika menggunakan RabbitMQ / Redis Queue:
+
+Monitor:
+- Queue size
+- Queue traffic
+- Consumer active
+- Failed jobs
+- Retry jobs
+- Processing rate
+- Dead letter queue
+
+Alert:
+- Queue pending terlalu tinggi
+- Consumer mati
+- Failed job meningkat
+- Queue stuck
+
+=====================================================
+MONITORING DOCKER
+=====================================================
+
+Monitor container:
+
+- CPU per container
+- Memory per container
+- Network per container
+- Restart container
+- Container health
+
+Gunakan:
+- cAdvisor
+- Node Exporter
+
+=====================================================
+MONITORING LOGGING
+=====================================================
+
+Gunakan:
+- Loki
+- Promtail
+
+Collect logs:
+- Golang logs
+- Docker logs
+- Nginx logs
+- PostgreSQL logs
+- Redis logs
+
+Buat centralized logging:
+- Error logs
+- Warning logs
+- Payment logs
+- Auth logs
+- API logs
+
+=====================================================
+MONITORING API ENDPOINT
+=====================================================
+
+Monitor:
+- /auth/login
+- /booking
+- /payment
+- /property
+- /chat
+
+Track:
+- success request
+- failed request
+- latency
+- traffic
+- spike traffic
+
+=====================================================
+MONITORING PAYMENT
+=====================================================
+
+Monitor payment:
+- Payment success
+- Payment failed
+- Callback failed
+- Duplicate payment
+- Refund failed
+
+Alert:
+- Payment failed spike
+- Midtrans callback down
+
+=====================================================
+MONITORING WEBSOCKET
+=====================================================
+
+Monitor realtime chat:
+- Active connection
+- Disconnect spike
+- Failed message
+- WebSocket memory usage
+
+=====================================================
+MONITORING FLUTTER APP
+=====================================================
+
+Track:
+- Crash analytics
+- Screen analytics
+- API failed
+- User active
+- App performance
+
+Gunakan:
+- Firebase Crashlytics
+- Firebase Analytics
+
+=====================================================
+ALERTING SYSTEM
+=====================================================
+
+Gunakan:
+- Prometheus Alertmanager
+- n8n workflow
+- WhatsApp notification
+
+Alert dikirim ke:
+- WhatsApp
+- Telegram optional
+- Email optional
+
+=====================================================
+N8N ALERT FLOW
+=====================================================
+
+Buat workflow n8n:
+
+1. Alertmanager webhook
+2. Parse alert data
+3. Format message
+4. Send WhatsApp alert
+
+Isi alert:
+- Service name
+- Server name
+- CPU usage
+- Error detail
+- Timestamp
+- Severity
+- Container name
+
+=====================================================
+WHATSAPP ALERT
+=====================================================
+
+Gunakan:
+- WhatsApp Cloud API
+ATAU
+- Fonnte
+ATAU
+- Wablas
+
+Contoh alert:
+
+[CRITICAL]
+Server Production Down
+
+CPU: 95%
+RAM: 89%
+Service: booking-service
+Container: golang-api
+
+Time:
+2026-05-26 20:00
+
+=====================================================
+GRAFANA DASHBOARD
+=====================================================
+
+Buat dashboard modern:
+
+1. VPS Monitoring
+2. Docker Monitoring
+3. Golang API Monitoring
+4. PostgreSQL Monitoring
+5. Redis Monitoring
+6. Queue Monitoring
+7. Payment Monitoring
+8. WebSocket Monitoring
+9. Error Monitoring
+10. Business Analytics
+
+=====================================================
+BUSINESS METRICS DASHBOARD
+=====================================================
+
+Track:
+- Total booking
+- Revenue today
+- Active users
+- Active host
+- Top property
+- Search traffic
+- Payment conversion
+- Booking conversion
+
+=====================================================
+DOCKER COMPOSE MONITORING
+=====================================================
+
+Buat docker compose untuk:
+
+- Grafana
+- Prometheus
+- Loki
+- Promtail
+- Node Exporter
+- PostgreSQL Exporter
+- Redis Exporter
+- cAdvisor
+- Alertmanager
+- n8n
+
+=====================================================
+PROMETHEUS CONFIG
+=====================================================
+
+Buat:
+- scrape config
+- alert rules
+- service discovery
+- exporters
+
+=====================================================
+ALERT RULES
+=====================================================
+
+Buat alert:
+- High CPU
+- High memory
+- Disk full
+- Container restart
+- API latency tinggi
+- API error spike
+- DB slow query
+- Queue overload
+- Payment failed
+- WebSocket disconnect spike
+
+=====================================================
+SECURITY MONITORING
+=====================================================
+
+Track:
+- Failed login spike
+- Brute force login
+- Suspicious IP
+- Token abuse
+- DDOS spike
+
+=====================================================
+MONITORING YANG HARUS DITAMBAHKAN
+=====================================================
+
+Tambahkan juga:
+
+1. Uptime Monitoring
+- Uptime Kuma
+
+2. Reverse Proxy Monitoring
+- Nginx metrics
+
+3. SSL Monitoring
+- SSL expiration alert
+
+4. Backup Monitoring
+- Backup success/fail
+
+5. Storage Monitoring
+- Upload storage usage
+
+6. API Gateway Monitoring
+- Rate limiting metrics
+
+7. Search Monitoring
+- Elasticsearch query latency (optional)
+
+8. Mobile Push Notification Monitoring
+- Firebase notification failed
+
+9. Scheduler/Cron Monitoring
+- Cron job failed
+
+10. Security Audit Logs
+- Login logs
+- Admin activity
+- Sensitive action logs
+
+=====================================================
+FOLDER STRUCTURE MONITORING
+=====================================================
+
+monitoring/
+├── prometheus/
+├── grafana/
+├── loki/
+├── promtail/
+├── alertmanager/
+├── exporters/
+├── n8n/
+├── docker-compose.yml
+└── dashboards/
+
+=====================================================
+OUTPUT YANG DIHARAPKAN
+=====================================================
+
+Generate:
+1. Full monitoring architecture
+2. Docker compose monitoring stack
+3. Prometheus config
+4. Grafana dashboards
+5. Loki logging setup
+6. Alertmanager config
+7. n8n workflow alert WhatsApp
+8. Exporter setup
+9. Golang metrics implementation
+10. PostgreSQL monitoring
+11. Redis monitoring
+12. Queue monitoring
+13. Docker monitoring
+14. Business analytics dashboard
+15. WhatsApp alert automation
+16. Production-ready observability setup
+17. Low resource monitoring setup
+18. VPS-friendly monitoring system
+19. Centralized logging system
+20. Complete documentation setup
+```

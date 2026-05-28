@@ -1,0 +1,19 @@
+# General
+.DS_Store
+Thumbs.db
+
+# Go
+backend/bin/
+backend/tmp/
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.packages
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.metadata
+
+# Env
+.env
+backend/.env

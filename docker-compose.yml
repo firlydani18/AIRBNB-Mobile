@@ -1,0 +1,37 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: mobile-airbnb-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mobile_airbnb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/migrations:/docker-entrypoint-initdb.d/migrations
+      - ./backend/scripts:/docker-entrypoint-initdb.d/scripts
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mobile-airbnb-api
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      SERVER_PORT: 8080
+      DATABASE_URL: postgres://postgres:postgres@db:5432/mobile_airbnb?sslmode=disable
+      JWT_SECRET: dev-secret
+      JWT_REFRESH_SECRET: dev-refresh-secret
+      JWT_ISSUER: mobile-airbnb
+      CORS_ORIGINS: "*"
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:

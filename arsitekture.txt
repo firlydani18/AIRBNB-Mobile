@@ -1,0 +1,464 @@
+```txt
+Buat aplikasi fullstack mobile modern seperti Airbnb menggunakan Golang + Flutter dengan arsitektur professional tetapi versi hemat resource untuk portfolio developer. Fokus utama adalah clean UI/UX, scalable structure, fitur lengkap, deployment murah, mudah dipelajari, dan terlihat seperti startup production-ready.
+
+=====================================================
+TECH STACK
+=====================================================
+
+BACKEND:
+- Golang
+- Gin Framework
+- GORM ORM
+- JWT Authentication
+- REST API
+- Clean Architecture
+- Repository Pattern
+- WebSocket sederhana
+- Validation middleware
+- Swagger Documentation
+
+MOBILE:
+- Flutter
+- Riverpod
+- Dio
+- Go Router
+- Hive Local Storage
+- Firebase Notification
+
+DATABASE:
+- PostgreSQL
+
+OPTIONAL:
+- Redis cache sederhana
+
+FILE STORAGE:
+- Cloudinary Free Tier
+ATAU
+- MinIO Local Storage
+
+PAYMENT:
+- Midtrans Sandbox
+ATAU
+- Mock Payment
+
+DEPLOYMENT:
+- Docker
+- Docker Compose
+- VPS Ubuntu kecil
+- Railway / Render / Fly.io
+
+=====================================================
+PROJECT GOAL
+=====================================================
+
+Aplikasi harus:
+- Terlihat seperti aplikasi startup modern
+- Cocok untuk portfolio developer
+- Low resource
+- Mudah di deploy
+- Tetap scalable
+- Clean code
+- Production-like architecture
+- Mobile first
+- Realtime sederhana
+- Modern UI seperti Airbnb
+
+=====================================================
+FITUR AUTHENTICATION
+=====================================================
+
+Buat authentication lengkap:
+- Register
+- Login
+- Logout
+- JWT Access Token
+- Refresh Token
+- Forgot Password
+- Reset Password
+- OTP Verification sederhana
+- Google Login
+- Role System:
+  - Guest
+  - Host
+  - Admin
+
+Security:
+- Bcrypt password hashing
+- JWT Middleware
+- Request validation
+- CORS
+- Rate limiter sederhana
+
+=====================================================
+FITUR USER PROFILE
+=====================================================
+
+- Edit profile
+- Upload avatar
+- Wishlist property
+- Booking history
+- Change password
+- Notification settings
+- Host profile
+- User review history
+
+=====================================================
+FITUR PROPERTY LISTING
+=====================================================
+
+Buat sistem property seperti Airbnb:
+- Add property
+- Edit property
+- Delete property
+- Upload multiple images
+- Property categories
+- Amenities
+- Price per night
+- Calendar availability
+- Max guest
+- Bedroom count
+- Bathroom count
+- House rules
+- Property status
+
+Kategori:
+- Apartment
+- Villa
+- Hotel
+- Cabin
+- House
+
+Amenities:
+- Wifi
+- AC
+- Kitchen
+- Parking
+- TV
+- Pool
+
+=====================================================
+FITUR HOME & DISCOVERY
+=====================================================
+
+Buat halaman home modern:
+- Featured property
+- Popular destinations
+- Nearby locations
+- Recommended property
+- Search bar
+- Category filter
+- Trending property
+- Infinite scroll
+- Skeleton loading
+
+=====================================================
+FITUR SEARCH
+=====================================================
+
+Search system:
+- Search by location
+- Search by date
+- Search by guest
+- Filter by price
+- Filter by category
+- Filter by amenities
+- Sort:
+  - Cheapest
+  - Highest rating
+  - Most popular
+
+=====================================================
+FITUR PROPERTY DETAIL
+=====================================================
+
+Halaman detail lengkap:
+- Image slider
+- Property description
+- Host profile
+- Reviews
+- Rating
+- Map location
+- Amenities list
+- Booking widget
+- Similar property
+
+=====================================================
+FITUR BOOKING
+=====================================================
+
+Booking flow:
+- Select check-in
+- Select check-out
+- Guest count
+- Booking summary
+- Price calculation
+- Cleaning fee
+- Service fee
+- Booking status:
+  - Pending
+  - Paid
+  - Cancelled
+  - Completed
+
+=====================================================
+FITUR PAYMENT
+=====================================================
+
+Versi portfolio:
+- Midtrans Sandbox
+ATAU
+- Mock payment system
+
+Fitur:
+- Payment simulation
+- Invoice
+- Transaction history
+- Payment status
+
+=====================================================
+FITUR REVIEW
+=====================================================
+
+- Star rating
+- User review
+- Comment review
+- Host reply
+- Review history
+
+=====================================================
+FITUR CHAT REALTIME
+=====================================================
+
+Realtime sederhana:
+- Guest ↔ Host chat
+- WebSocket
+- Typing indicator
+- Read status
+- Send image sederhana
+
+=====================================================
+FITUR NOTIFICATION
+=====================================================
+
+- Push notification Firebase
+- Booking notification
+- Payment notification
+- Chat notification
+
+=====================================================
+ADMIN PANEL
+=====================================================
+
+Buat admin dashboard sederhana:
+- Dashboard analytics
+- User management
+- Property moderation
+- Booking monitoring
+- Revenue monitoring
+
+=====================================================
+BACKEND ARCHITECTURE
+=====================================================
+
+Gunakan MONOLITH CLEAN ARCHITECTURE:
+
+backend/
+├── cmd/
+├── internal/
+│   ├── domain/
+│   ├── usecase/
+│   ├── repository/
+│   ├── delivery/
+│   ├── middleware/
+│   ├── config/
+│   ├── helper/
+│   └── infrastructure/
+├── migrations/
+├── docs/
+├── uploads/
+├── docker/
+└── scripts/
+
+=====================================================
+FLUTTER STRUCTURE
+=====================================================
+
+lib/
+├── core/
+├── config/
+├── services/
+├── models/
+├── repository/
+├── providers/
+├── screens/
+├── widgets/
+├── routes/
+├── shared/
+└── theme/
+
+=====================================================
+DATABASE TABLES
+=====================================================
+
+Buat PostgreSQL schema lengkap:
+
+- users
+- roles
+- properties
+- property_images
+- amenities
+- bookings
+- payments
+- reviews
+- messages
+- notifications
+- wishlists
+
+Lengkap dengan:
+- foreign key
+- indexing
+- timestamps
+- soft delete
+
+=====================================================
+API ENDPOINTS
+=====================================================
+
+AUTH:
+POST /api/v1/auth/register
+POST /api/v1/auth/login
+POST /api/v1/auth/refresh
+POST /api/v1/auth/logout
+
+PROPERTY:
+GET /api/v1/properties
+GET /api/v1/properties/:id
+POST /api/v1/properties
+PUT /api/v1/properties/:id
+DELETE /api/v1/properties/:id
+
+BOOKING:
+POST /api/v1/bookings
+GET /api/v1/bookings
+
+REVIEW:
+POST /api/v1/reviews
+GET /api/v1/reviews/:propertyId
+
+CHAT:
+GET /api/v1/chat
+POST /api/v1/chat/send
+
+=====================================================
+UI/UX DESIGN
+=====================================================
+
+Gunakan desain:
+- Mirip Airbnb
+- Clean UI
+- Minimalist
+- Rounded card
+- Smooth animation
+- Dark mode
+- Responsive
+- Skeleton loading
+- Shimmer loading
+- Lazy image loading
+
+=====================================================
+HALAMAN FLUTTER
+=====================================================
+
+GUEST:
+- Splash
+- Onboarding
+- Login/Register
+- Home
+- Search
+- Property Detail
+- Booking
+- Wishlist
+- Chat
+- Profile
+
+HOST:
+- Add Property
+- Manage Booking
+- Revenue Summary
+
+ADMIN:
+- Dashboard
+- User List
+- Property List
+- Booking Monitoring
+
+=====================================================
+DOCKER SETUP
+=====================================================
+
+Buat:
+- Dockerfile backend
+- Docker Compose
+- PostgreSQL container
+
+=====================================================
+DEPLOYMENT MURAH
+=====================================================
+
+Backend:
+- Railway
+- Render
+- VPS Ubuntu 2GB
+
+Database:
+- Supabase PostgreSQL
+ATAU
+- Neon PostgreSQL
+
+Storage:
+- Cloudinary Free
+
+=====================================================
+FITUR BONUS AGAR PORTFOLIO TERLIHAT MAHAL
+=====================================================
+
+Tambahkan:
+- Infinite scroll
+- Debounce search
+- Skeleton loading
+- Realtime chat
+- Push notification
+- Dark mode
+- Map integration
+- Smooth animation
+- Responsive layout
+- Reusable widget
+- Modern card UI
+- Image lazy loading
+
+=====================================================
+OUTPUT YANG DIHARAPKAN
+=====================================================
+
+Generate:
+1. Full Golang backend
+2. Flutter mobile app
+3. PostgreSQL schema
+4. REST API
+5. JWT authentication
+6. Booking system
+7. Realtime chat
+8. Docker setup
+9. Deployment guide
+10. Clean architecture
+11. Responsive Flutter UI
+12. Modern Airbnb-style design
+13. Reusable Flutter widgets
+14. Swagger documentation
+15. Seeder dummy data
+16. Environment configuration
+17. Complete README
+18. Production-like project structure
+19. Full end-to-end implementation
+20. Siap deploy untuk portfolio developer
+```
