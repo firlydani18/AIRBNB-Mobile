@@ -5,6 +5,7 @@ class HostManageBookingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Placeholder halaman manajemen booking milik host.
     return Scaffold(
       appBar: AppBar(title: const Text('Manage Booking')),
       body: const Center(

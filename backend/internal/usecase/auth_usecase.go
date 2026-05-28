@@ -36,6 +36,7 @@ type authUsecase struct {
 	refreshExpires map[string]time.Time
 }
 
+// NewAuthUsecase membuat usecase autentikasi.
 func NewAuthUsecase(userRepo repository.UserRepository, cfg config.Config) AuthUsecase {
 	return &authUsecase{
 		userRepo:       userRepo,
@@ -45,6 +46,7 @@ func NewAuthUsecase(userRepo repository.UserRepository, cfg config.Config) AuthU
 	}
 }
 
+// Register mendaftarkan user baru dengan password ter-hash bcrypt.
 func (u *authUsecase) Register(input RegisterInput) (*domain.User, error) {
 	existing, err := u.userRepo.FindByEmail(input.Email)
 	if err != nil {
@@ -75,6 +77,7 @@ func (u *authUsecase) Register(input RegisterInput) (*domain.User, error) {
 	return user, nil
 }
 
+// Login memverifikasi kredensial dan menghasilkan token pair.
 func (u *authUsecase) Login(email, password string) (*TokenPair, *domain.User, error) {
 	user, err := u.userRepo.FindByEmail(email)
 	if err != nil {
@@ -94,6 +97,7 @@ func (u *authUsecase) Login(email, password string) (*TokenPair, *domain.User, e
 	return tokens, user, nil
 }
 
+// Refresh memvalidasi refresh token dan membuat token pair baru.
 func (u *authUsecase) Refresh(refreshToken string) (*TokenPair, error) {
 	userID, ok := u.refreshToUser[refreshToken]
 	if !ok {
@@ -118,6 +122,7 @@ func (u *authUsecase) Refresh(refreshToken string) (*TokenPair, error) {
 	return u.generateTokens(user.ID, string(user.Role))
 }
 
+// generateTokens membuat access + refresh token sekaligus menyimpan sesi refresh.
 func (u *authUsecase) generateTokens(userID uint, role string) (*TokenPair, error) {
 	accessToken, err := middleware.GenerateToken(u.cfg, userID, role, 15*time.Minute, false)
 	if err != nil {

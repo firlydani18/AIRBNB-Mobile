@@ -1,20 +1,26 @@
 package handler
 
 import (
+	"context"
+	"fmt"
+	"log"
 	"net/http"
 	"time"
 
 	"github.com/aku/mobile-airbnb/backend/internal/helper"
+	"github.com/aku/mobile-airbnb/backend/internal/infrastructure/queue"
 	"github.com/aku/mobile-airbnb/backend/internal/usecase"
 	"github.com/gin-gonic/gin"
 )
 
 type BookingHandler struct {
-	uc usecase.BookingUsecase
+	uc  usecase.BookingUsecase
+	pub queue.Publisher
 }
 
-func NewBookingHandler(uc usecase.BookingUsecase) *BookingHandler {
-	return &BookingHandler{uc: uc}
+// NewBookingHandler membuat handler booking.
+func NewBookingHandler(uc usecase.BookingUsecase, pub queue.Publisher) *BookingHandler {
+	return &BookingHandler{uc: uc, pub: pub}
 }
 
 type createBookingRequest struct {
@@ -24,6 +30,7 @@ type createBookingRequest struct {
 	GuestCount   int    `json:"guest_count" binding:"required,gte=1"`
 }
 
+// Create membuat booking baru dari input tanggal dan jumlah tamu.
 func (h *BookingHandler) Create(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -59,9 +66,18 @@ func (h *BookingHandler) Create(c *gin.Context) {
 		helper.Error(c, http.StatusBadRequest, err.Error())
 		return
 	}
+	// Publikasi job booking.created; worker akan mengurus notifikasi async.
+	idem := fmt.Sprintf("booking-created-%d", booking.ID)
+	if err := h.pub.PublishBookingCreated(context.Background(), queue.BookingCreatedPayload{
+		BookingID: booking.ID,
+		UserID:    userID,
+	}, idem); err != nil {
+		log.Printf("publish booking job failed: %v", err)
+	}
 	helper.Success(c, http.StatusCreated, booking)
 }
 
+// FindMyBookings mengambil riwayat booking milik user yang login.
 func (h *BookingHandler) FindMyBookings(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {

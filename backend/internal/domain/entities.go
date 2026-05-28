@@ -5,24 +5,29 @@ import "time"
 type Role string
 
 const (
-	RoleGuest Role = "guest"
-	RoleHost  Role = "host"
-	RoleAdmin Role = "admin"
+	// Daftar role default aplikasi.
+	RoleGuest      Role = "guest"
+	RoleHost       Role = "host"
+	RoleAdmin      Role = "admin"
+	RoleSuperAdmin Role = "superadmin"
 )
 
+// User menyimpan akun utama aplikasi.
 type User struct {
-	ID           uint       `gorm:"primaryKey" json:"id"`
-	FullName     string     `gorm:"size:120;not null" json:"full_name"`
-	Email        string     `gorm:"size:160;uniqueIndex;not null" json:"email"`
-	PasswordHash string     `gorm:"size:255;not null" json:"-"`
-	Phone        string     `gorm:"size:30" json:"phone"`
-	AvatarURL    string     `gorm:"size:255" json:"avatar_url"`
-	Role         Role       `gorm:"size:20;default:guest;not null" json:"role"`
-	DeletedAt    *time.Time `gorm:"index" json:"-"`
-	CreatedAt    time.Time  `json:"created_at"`
-	UpdatedAt    time.Time  `json:"updated_at"`
+	ID           uint        `gorm:"primaryKey" json:"id"`
+	FullName     string      `gorm:"size:120;not null" json:"full_name"`
+	Email        string      `gorm:"size:160;uniqueIndex;not null" json:"email"`
+	PasswordHash string      `gorm:"size:255;not null" json:"-"`
+	Phone        string      `gorm:"size:30" json:"phone"`
+	AvatarURL    string      `gorm:"size:255" json:"avatar_url"`
+	Role         Role        `gorm:"size:20;default:guest;not null" json:"role"`
+	DeletedAt    *time.Time  `gorm:"index" json:"-"`
+	CreatedAt    time.Time   `json:"created_at"`
+	UpdatedAt    time.Time   `json:"updated_at"`
+	Settings     UserSetting `gorm:"foreignKey:UserID" json:"settings"`
 }
 
+// Property merepresentasikan listing penginapan.
 type Property struct {
 	ID            uint       `gorm:"primaryKey" json:"id"`
 	HostID        uint       `gorm:"index;not null" json:"host_id"`
@@ -47,6 +52,7 @@ type Property struct {
 	Amenities     []Amenity `gorm:"many2many:property_amenities;"`
 }
 
+// PropertyImage menyimpan galeri gambar property.
 type PropertyImage struct {
 	ID         uint      `gorm:"primaryKey" json:"id"`
 	PropertyID uint      `gorm:"index;not null" json:"property_id"`
@@ -55,6 +61,7 @@ type PropertyImage struct {
 	CreatedAt  time.Time `json:"created_at"`
 }
 
+// Amenity adalah fasilitas yang bisa dimiliki property.
 type Amenity struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Name      string    `gorm:"size:80;uniqueIndex;not null" json:"name"`
@@ -62,6 +69,7 @@ type Amenity struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// Booking menyimpan transaksi pemesanan user.
 type Booking struct {
 	ID           uint       `gorm:"primaryKey" json:"id"`
 	UserID       uint       `gorm:"index;not null" json:"user_id"`
@@ -81,6 +89,7 @@ type Booking struct {
 	Property     Property   `gorm:"foreignKey:PropertyID" json:"property"`
 }
 
+// Payment menyimpan data pembayaran booking.
 type Payment struct {
 	ID          uint      `gorm:"primaryKey" json:"id"`
 	BookingID   uint      `gorm:"uniqueIndex;not null" json:"booking_id"`
@@ -93,6 +102,7 @@ type Payment struct {
 	UpdatedAt   time.Time `json:"updated_at"`
 }
 
+// Review menyimpan ulasan user terhadap property.
 type Review struct {
 	ID         uint       `gorm:"primaryKey" json:"id"`
 	BookingID  uint       `gorm:"index;not null" json:"booking_id"`
@@ -106,6 +116,7 @@ type Review struct {
 	UpdatedAt  time.Time  `json:"updated_at"`
 }
 
+// Message menyimpan pesan chat antar user.
 type Message struct {
 	ID         uint      `gorm:"primaryKey" json:"id"`
 	SenderID   uint      `gorm:"index;not null" json:"sender_id"`
@@ -117,6 +128,7 @@ type Message struct {
 	CreatedAt  time.Time `json:"created_at"`
 }
 
+// Notification menyimpan notifikasi in-app.
 type Notification struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	UserID    uint      `gorm:"index;not null" json:"user_id"`
@@ -127,9 +139,39 @@ type Notification struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// Wishlist menyimpan daftar property favorit user.
 type Wishlist struct {
 	ID         uint      `gorm:"primaryKey" json:"id"`
 	UserID     uint      `gorm:"index;not null" json:"user_id"`
 	PropertyID uint      `gorm:"index;not null" json:"property_id"`
 	CreatedAt  time.Time `json:"created_at"`
+}
+
+// UserSetting menyimpan preferensi notifikasi dan tampilan user.
+type UserSetting struct {
+	ID              uint      `gorm:"primaryKey" json:"id"`
+	UserID          uint      `gorm:"uniqueIndex;not null" json:"user_id"`
+	BookingNotif    bool      `gorm:"default:true" json:"booking_notif"`
+	PaymentNotif    bool      `gorm:"default:true" json:"payment_notif"`
+	ChatNotif       bool      `gorm:"default:true" json:"chat_notif"`
+	MarketingNotif  bool      `gorm:"default:false" json:"marketing_notif"`
+	DarkModeEnabled bool      `gorm:"default:false" json:"dark_mode_enabled"`
+	PushToken       string    `gorm:"size:255" json:"push_token"`
+	UpdatedAt       time.Time `json:"updated_at"`
+	CreatedAt       time.Time `json:"created_at"`
+}
+
+// BackgroundJob menyimpan status lifecycle job async di queue.
+type BackgroundJob struct {
+	ID             uint       `gorm:"primaryKey" json:"id"`
+	IdempotencyKey string     `gorm:"size:160;uniqueIndex;not null" json:"idempotency_key"`
+	JobType        string     `gorm:"size:80;index;not null" json:"job_type"`
+	QueueName      string     `gorm:"size:80;index;not null" json:"queue_name"`
+	Status         string     `gorm:"size:30;index;not null" json:"status"`
+	Attempts       int        `gorm:"default:0" json:"attempts"`
+	LastError      string     `gorm:"type:text" json:"last_error"`
+	Payload        string     `gorm:"type:text" json:"payload"`
+	ProcessedAt    *time.Time `json:"processed_at"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
 }

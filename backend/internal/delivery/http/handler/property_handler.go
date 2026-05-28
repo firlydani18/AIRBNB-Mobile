@@ -15,22 +15,25 @@ type PropertyHandler struct {
 	uc usecase.PropertyUsecase
 }
 
+// NewPropertyHandler membuat handler property.
 func NewPropertyHandler(uc usecase.PropertyUsecase) *PropertyHandler {
 	return &PropertyHandler{uc: uc}
 }
 
 type createPropertyRequest struct {
-	Title         string  `json:"title" binding:"required,min=3"`
-	Description   string  `json:"description" binding:"required,min=10"`
-	Location      string  `json:"location" binding:"required"`
-	Category      string  `json:"category" binding:"required"`
-	PricePerNight float64 `json:"price_per_night" binding:"required,gt=0"`
-	MaxGuest      int     `json:"max_guest" binding:"required,gte=1"`
-	BedroomCount  int     `json:"bedroom_count" binding:"required,gte=0"`
-	BathroomCount int     `json:"bathroom_count" binding:"required,gte=0"`
-	HouseRules    string  `json:"house_rules"`
+	Title         string   `json:"title" binding:"required,min=3"`
+	Description   string   `json:"description" binding:"required,min=10"`
+	Location      string   `json:"location" binding:"required"`
+	Category      string   `json:"category" binding:"required"`
+	PricePerNight float64  `json:"price_per_night" binding:"required,gt=0"`
+	MaxGuest      int      `json:"max_guest" binding:"required,gte=1"`
+	BedroomCount  int      `json:"bedroom_count" binding:"required,gte=0"`
+	BathroomCount int      `json:"bathroom_count" binding:"required,gte=0"`
+	HouseRules    string   `json:"house_rules"`
+	ImageURLs     []string `json:"image_urls"`
 }
 
+// Create membuat listing property baru milik host/admin.
 func (h *PropertyHandler) Create(c *gin.Context) {
 	var req createPropertyRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -57,6 +60,13 @@ func (h *PropertyHandler) Create(c *gin.Context) {
 		HouseRules:    req.HouseRules,
 		Status:        "published",
 	}
+	// Simpan URL image yang sudah diunggah sebagai galeri property.
+	for i, imageURL := range req.ImageURLs {
+		property.Images = append(property.Images, domain.PropertyImage{
+			ImageURL:  imageURL,
+			SortOrder: i,
+		})
+	}
 	if err := h.uc.Create(property); err != nil {
 		helper.Error(c, http.StatusBadRequest, err.Error())
 		return
@@ -64,9 +74,11 @@ func (h *PropertyHandler) Create(c *gin.Context) {
 	helper.Success(c, http.StatusCreated, property)
 }
 
+// FindAll mengambil listing property dengan filter dan pagination.
 func (h *PropertyHandler) FindAll(c *gin.Context) {
 	minPrice, _ := strconv.ParseFloat(c.Query("min_price"), 64)
 	maxPrice, _ := strconv.ParseFloat(c.Query("max_price"), 64)
+	guest, _ := strconv.Atoi(c.DefaultQuery("guest", "0"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "20"))
 	offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
 
@@ -75,6 +87,8 @@ func (h *PropertyHandler) FindAll(c *gin.Context) {
 		Category: c.Query("category"),
 		MinPrice: minPrice,
 		MaxPrice: maxPrice,
+		Guest:    guest,
+		SortBy:   c.Query("sort_by"),
 		Limit:    limit,
 		Offset:   offset,
 	}
@@ -86,6 +100,7 @@ func (h *PropertyHandler) FindAll(c *gin.Context) {
 	helper.Success(c, http.StatusOK, items)
 }
 
+// FindByID mengambil detail property tertentu.
 func (h *PropertyHandler) FindByID(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -100,6 +115,7 @@ func (h *PropertyHandler) FindByID(c *gin.Context) {
 	helper.Success(c, http.StatusOK, item)
 }
 
+// Update mengubah data property termasuk daftar image bila dikirim.
 func (h *PropertyHandler) Update(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -127,6 +143,16 @@ func (h *PropertyHandler) Update(c *gin.Context) {
 	existing.BedroomCount = req.BedroomCount
 	existing.BathroomCount = req.BathroomCount
 	existing.HouseRules = req.HouseRules
+	if len(req.ImageURLs) > 0 {
+		existing.Images = make([]domain.PropertyImage, 0, len(req.ImageURLs))
+		for i, imageURL := range req.ImageURLs {
+			existing.Images = append(existing.Images, domain.PropertyImage{
+				PropertyID: existing.ID,
+				ImageURL:   imageURL,
+				SortOrder:  i,
+			})
+		}
+	}
 
 	if err := h.uc.Update(existing); err != nil {
 		helper.Error(c, http.StatusInternalServerError, err.Error())
@@ -135,6 +161,7 @@ func (h *PropertyHandler) Update(c *gin.Context) {
 	helper.Success(c, http.StatusOK, existing)
 }
 
+// Delete melakukan soft-delete property.
 func (h *PropertyHandler) Delete(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -148,6 +175,7 @@ func (h *PropertyHandler) Delete(c *gin.Context) {
 	helper.Success(c, http.StatusOK, gin.H{"message": "property deleted"})
 }
 
+// getUserID membaca user_id dari context JWT middleware.
 func getUserID(c *gin.Context) (uint, bool) {
 	raw, ok := c.Get("user_id")
 	if !ok {

@@ -26,6 +26,7 @@ type bookingUsecase struct {
 	propertyRepo repository.PropertyRepository
 }
 
+// NewBookingUsecase membuat usecase booking.
 func NewBookingUsecase(bookingRepo repository.BookingRepository, propertyRepo repository.PropertyRepository) BookingUsecase {
 	return &bookingUsecase{
 		bookingRepo:  bookingRepo,
@@ -33,6 +34,7 @@ func NewBookingUsecase(bookingRepo repository.BookingRepository, propertyRepo re
 	}
 }
 
+// Create memvalidasi input booking lalu menghitung total biaya.
 func (u *bookingUsecase) Create(input BookingInput) (*domain.Booking, error) {
 	if !input.CheckOutDate.After(input.CheckInDate) {
 		return nil, errors.New("check_out_date must be after check_in_date")
@@ -81,6 +83,7 @@ func (u *bookingUsecase) Create(input BookingInput) (*domain.Booking, error) {
 	return booking, nil
 }
 
+// FindByUser mengambil daftar booking user.
 func (u *bookingUsecase) FindByUser(userID uint) ([]domain.Booking, error) {
 	return u.bookingRepo.FindByUser(userID)
 }

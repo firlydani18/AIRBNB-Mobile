@@ -5,6 +5,7 @@ class SkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Placeholder list saat data utama masih loading.
     return ListView.builder(
       itemCount: 8,
       itemBuilder: (_, __) => Card(

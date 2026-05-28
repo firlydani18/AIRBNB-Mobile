@@ -12,6 +12,12 @@ CREATE TABLE IF NOT EXISTS users (
 );
 CREATE INDEX IF NOT EXISTS idx_users_deleted_at ON users (deleted_at);
 
+CREATE TABLE IF NOT EXISTS roles (
+  id BIGSERIAL PRIMARY KEY,
+  name VARCHAR(30) NOT NULL UNIQUE,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS properties (
   id BIGSERIAL PRIMARY KEY,
   host_id BIGINT NOT NULL REFERENCES users(id),
@@ -148,3 +154,32 @@ CREATE TABLE IF NOT EXISTS wishlists (
 );
 CREATE INDEX IF NOT EXISTS idx_wishlists_user_id ON wishlists(user_id);
 CREATE INDEX IF NOT EXISTS idx_wishlists_property_id ON wishlists(property_id);
+
+CREATE TABLE IF NOT EXISTS user_settings (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  booking_notif BOOLEAN NOT NULL DEFAULT TRUE,
+  payment_notif BOOLEAN NOT NULL DEFAULT TRUE,
+  chat_notif BOOLEAN NOT NULL DEFAULT TRUE,
+  marketing_notif BOOLEAN NOT NULL DEFAULT FALSE,
+  dark_mode_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  push_token VARCHAR(255),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS background_jobs (
+  id BIGSERIAL PRIMARY KEY,
+  idempotency_key VARCHAR(160) NOT NULL UNIQUE,
+  job_type VARCHAR(80) NOT NULL,
+  queue_name VARCHAR(80) NOT NULL,
+  status VARCHAR(30) NOT NULL,
+  attempts INT NOT NULL DEFAULT 0,
+  last_error TEXT,
+  payload TEXT,
+  processed_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_background_jobs_status ON background_jobs(status);
+CREATE INDEX IF NOT EXISTS idx_background_jobs_job_type ON background_jobs(job_type);

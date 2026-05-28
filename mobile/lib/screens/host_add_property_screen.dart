@@ -5,6 +5,7 @@ class HostAddPropertyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Form tambah property untuk role host (versi UI starter).
     return Scaffold(
       appBar: AppBar(title: const Text('Add Property')),
       body: ListView(

@@ -4,6 +4,10 @@ VALUES
   ('Guest Demo', 'guest@demo.com', '$2a$10$OquU2h9I8thfNwsRCXxv3uwOQCE/6k35V2oiCe89q9IP0l4PPfA7a', 'guest')
 ON CONFLICT (email) DO NOTHING;
 
+INSERT INTO roles (name)
+VALUES ('guest'), ('host'), ('admin'), ('superadmin')
+ON CONFLICT (name) DO NOTHING;
+
 INSERT INTO amenities (name, icon)
 VALUES
   ('Wifi', 'wifi'),
@@ -32,3 +36,8 @@ SELECT
 FROM users u
 WHERE u.email = 'host@demo.com'
 AND NOT EXISTS (SELECT 1 FROM properties WHERE title = 'Modern Villa Ubud');
+
+INSERT INTO user_settings (user_id, booking_notif, payment_notif, chat_notif)
+SELECT id, TRUE, TRUE, TRUE
+FROM users
+ON CONFLICT (user_id) DO NOTHING;
