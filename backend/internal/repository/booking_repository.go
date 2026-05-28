@@ -14,14 +14,17 @@ type bookingRepository struct {
 	db *gorm.DB
 }
 
+// NewBookingRepository membuat implementasi repository booking.
 func NewBookingRepository(db *gorm.DB) BookingRepository {
 	return &bookingRepository{db: db}
 }
 
+// Create menyimpan booking baru ke database.
 func (r *bookingRepository) Create(booking *domain.Booking) error {
 	return r.db.Create(booking).Error
 }
 
+// FindByUser mengambil booking milik user (beserta data property).
 func (r *bookingRepository) FindByUser(userID uint) ([]domain.Booking, error) {
 	var bookings []domain.Booking
 	err := r.db.

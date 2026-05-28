@@ -14,14 +14,17 @@ type chatRepository struct {
 	db *gorm.DB
 }
 
+// NewChatRepository membuat implementasi repository chat.
 func NewChatRepository(db *gorm.DB) ChatRepository {
 	return &chatRepository{db: db}
 }
 
+// CreateMessage menyimpan pesan chat baru.
 func (r *chatRepository) CreateMessage(message *domain.Message) error {
 	return r.db.Create(message).Error
 }
 
+// FindConversation mengambil percakapan dua user dengan limit tertentu.
 func (r *chatRepository) FindConversation(userID, peerID uint, limit int) ([]domain.Message, error) {
 	var messages []domain.Message
 	if limit <= 0 || limit > 200 {

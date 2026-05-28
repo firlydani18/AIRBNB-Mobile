@@ -9,6 +9,7 @@ class PropertyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Komponen kartu property reusable untuk list discovery/wishlist.
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(

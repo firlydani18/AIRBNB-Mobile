@@ -17,6 +17,7 @@ import (
 )
 
 type ImageUploader interface {
+	// Upload menerima nama file + stream file, lalu mengembalikan URL final.
 	Upload(filename string, file io.Reader) (string, error)
 }
 
@@ -29,6 +30,8 @@ func NewImageUploader(cfg config.Config) ImageUploader {
 }
 
 func (u *uploader) Upload(filename string, file io.Reader) (string, error) {
+	// Jika Cloudinary tersedia, gunakan Cloudinary.
+	// Jika belum, fallback ke local storage agar flow tetap berjalan.
 	if u.canUseCloudinary() {
 		return u.uploadCloudinary(filename, file)
 	}
@@ -40,6 +43,7 @@ func (u *uploader) canUseCloudinary() bool {
 }
 
 func (u *uploader) uploadCloudinary(filename string, file io.Reader) (string, error) {
+	// Bangun multipart form-data sesuai API Cloudinary.
 	var body bytes.Buffer
 	writer := multipart.NewWriter(&body)
 
@@ -71,6 +75,7 @@ func (u *uploader) uploadCloudinary(filename string, file io.Reader) (string, er
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 400 {
+		// Forward detail error agar mudah debug konfigurasi.
 		raw, _ := io.ReadAll(resp.Body)
 		return "", fmt.Errorf("cloudinary upload failed: %s", string(raw))
 	}
@@ -88,6 +93,7 @@ func (u *uploader) uploadCloudinary(filename string, file io.Reader) (string, er
 }
 
 func (u *uploader) uploadLocal(filename string, file io.Reader) (string, error) {
+	// Pastikan direktori uploads ada sebelum menulis file.
 	if err := os.MkdirAll("uploads", 0o755); err != nil {
 		return "", err
 	}
@@ -108,5 +114,6 @@ func (u *uploader) uploadLocal(filename string, file io.Reader) (string, error) 
 	if _, err := io.Copy(dst, file); err != nil {
 		return "", err
 	}
+	// URL hasil upload lokal menggunakan APP_BASE_URL.
 	return strings.TrimSuffix(u.cfg.AppBaseURL, "/") + "/uploads/" + name, nil
 }

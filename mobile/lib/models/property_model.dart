@@ -13,6 +13,7 @@ class PropertyModel {
     required this.averageRating,
   });
 
+  // fromJson memetakan response API menjadi model terstruktur.
   factory PropertyModel.fromJson(Map<String, dynamic> json) {
     return PropertyModel(
       id: json['id'] ?? 0,

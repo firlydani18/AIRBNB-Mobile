@@ -18,9 +18,11 @@ class _WishlistScreenState extends State<WishlistScreen> {
   @override
   void initState() {
     super.initState();
+    // Load data wishlist saat screen pertama kali dibuka.
     _load();
   }
 
+  // _load mengambil daftar wishlist user dari API.
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -46,6 +48,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // RefreshIndicator memungkinkan user menarik layar untuk reload data.
     return Scaffold(
       appBar: AppBar(title: const Text('Wishlist')),
       body: RefreshIndicator(

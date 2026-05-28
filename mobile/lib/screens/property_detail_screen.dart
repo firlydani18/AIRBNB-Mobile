@@ -8,6 +8,7 @@ class PropertyDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Detail property versi starter dengan CTA menuju halaman booking.
     return Scaffold(
       appBar: AppBar(title: const Text('Property Detail')),
       body: ListView(

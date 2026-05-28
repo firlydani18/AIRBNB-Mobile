@@ -6,6 +6,7 @@ import (
 )
 
 type Config struct {
+	// Konfigurasi dasar API.
 	ServerPort       string
 	DatabaseURL      string
 	JWTSecret        string
@@ -14,21 +15,25 @@ type Config struct {
 	CORSOrigins      []string
 	AppBaseURL       string
 
+	// Kredensial Midtrans (opsional, diisi manual).
 	MidtransServerKey  string
 	MidtransClientKey  string
 	MidtransMerchantID string
 	MidtransSnapURL    string
 
+	// Kredensial Cloudinary (opsional, diisi manual).
 	CloudinaryCloudName    string
 	CloudinaryAPIKey       string
 	CloudinaryAPISecret    string
 	CloudinaryUploadPreset string
 
+	// Kredensial Firebase (opsional, diisi manual).
 	FirebaseProjectID string
 	FirebaseApiKey    string
 }
 
 func Load() Config {
+	// Seluruh nilai diberi fallback agar nyaman untuk development lokal.
 	return Config{
 		ServerPort:       getEnv("SERVER_PORT", "8080"),
 		DatabaseURL:      getEnv("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/mobile_airbnb?sslmode=disable"),
@@ -54,6 +59,7 @@ func Load() Config {
 }
 
 func getEnv(key, fallback string) string {
+	// Mengambil environment variable dengan fallback default.
 	val, ok := os.LookupEnv(key)
 	if !ok || strings.TrimSpace(val) == "" {
 		return fallback
@@ -62,6 +68,7 @@ func getEnv(key, fallback string) string {
 }
 
 func splitCSV(value string) []string {
+	// Parsing string CSV menjadi []string dan membuang elemen kosong.
 	parts := strings.Split(value, ",")
 	out := make([]string, 0, len(parts))
 	for _, p := range parts {

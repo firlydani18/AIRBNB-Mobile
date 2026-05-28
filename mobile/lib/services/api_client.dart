@@ -8,6 +8,7 @@ class ApiClient {
   static final Dio dio = _create();
 
   static Dio _create() {
+    // Base client untuk semua request API.
     final client = Dio(
       BaseOptions(
         baseUrl: AppConfig.baseUrl,
@@ -19,6 +20,7 @@ class ApiClient {
     client.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
+          // Ambil access token dari Hive dan inject ke header Authorization.
           final box = Hive.box('app_box');
           final token = box.get('access_token') as String?;
           if (token != null && token.isNotEmpty) {

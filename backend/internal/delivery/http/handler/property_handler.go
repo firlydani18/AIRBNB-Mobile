@@ -15,6 +15,7 @@ type PropertyHandler struct {
 	uc usecase.PropertyUsecase
 }
 
+// NewPropertyHandler membuat handler property.
 func NewPropertyHandler(uc usecase.PropertyUsecase) *PropertyHandler {
 	return &PropertyHandler{uc: uc}
 }
@@ -32,6 +33,7 @@ type createPropertyRequest struct {
 	ImageURLs     []string `json:"image_urls"`
 }
 
+// Create membuat listing property baru milik host/admin.
 func (h *PropertyHandler) Create(c *gin.Context) {
 	var req createPropertyRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -58,6 +60,7 @@ func (h *PropertyHandler) Create(c *gin.Context) {
 		HouseRules:    req.HouseRules,
 		Status:        "published",
 	}
+	// Simpan URL image yang sudah diunggah sebagai galeri property.
 	for i, imageURL := range req.ImageURLs {
 		property.Images = append(property.Images, domain.PropertyImage{
 			ImageURL:  imageURL,
@@ -71,6 +74,7 @@ func (h *PropertyHandler) Create(c *gin.Context) {
 	helper.Success(c, http.StatusCreated, property)
 }
 
+// FindAll mengambil listing property dengan filter dan pagination.
 func (h *PropertyHandler) FindAll(c *gin.Context) {
 	minPrice, _ := strconv.ParseFloat(c.Query("min_price"), 64)
 	maxPrice, _ := strconv.ParseFloat(c.Query("max_price"), 64)
@@ -96,6 +100,7 @@ func (h *PropertyHandler) FindAll(c *gin.Context) {
 	helper.Success(c, http.StatusOK, items)
 }
 
+// FindByID mengambil detail property tertentu.
 func (h *PropertyHandler) FindByID(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -110,6 +115,7 @@ func (h *PropertyHandler) FindByID(c *gin.Context) {
 	helper.Success(c, http.StatusOK, item)
 }
 
+// Update mengubah data property termasuk daftar image bila dikirim.
 func (h *PropertyHandler) Update(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -155,6 +161,7 @@ func (h *PropertyHandler) Update(c *gin.Context) {
 	helper.Success(c, http.StatusOK, existing)
 }
 
+// Delete melakukan soft-delete property.
 func (h *PropertyHandler) Delete(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
@@ -168,6 +175,7 @@ func (h *PropertyHandler) Delete(c *gin.Context) {
 	helper.Success(c, http.StatusOK, gin.H{"message": "property deleted"})
 }
 
+// getUserID membaca user_id dari context JWT middleware.
 func getUserID(c *gin.Context) (uint, bool) {
 	raw, ok := c.Get("user_id")
 	if !ok {

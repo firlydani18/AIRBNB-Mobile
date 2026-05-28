@@ -37,6 +37,7 @@ type userUsecase struct {
 	db       *gorm.DB
 }
 
+// NewUserUsecase membuat usecase user/profile.
 func NewUserUsecase(userRepo repository.UserRepository, db *gorm.DB) UserUsecase {
 	return &userUsecase{
 		userRepo: userRepo,
@@ -44,6 +45,7 @@ func NewUserUsecase(userRepo repository.UserRepository, db *gorm.DB) UserUsecase
 	}
 }
 
+// GetMe mengambil profil user sekaligus memastikan user settings tersedia.
 func (u *userUsecase) GetMe(userID uint) (*domain.User, error) {
 	user, err := u.userRepo.FindByID(userID)
 	if err != nil {
@@ -74,6 +76,7 @@ func (u *userUsecase) GetMe(userID uint) (*domain.User, error) {
 	return user, nil
 }
 
+// UpdateProfile memperbarui data profil dasar user.
 func (u *userUsecase) UpdateProfile(userID uint, input UpdateProfileInput) (*domain.User, error) {
 	user, err := u.GetMe(userID)
 	if err != nil {
@@ -89,6 +92,7 @@ func (u *userUsecase) UpdateProfile(userID uint, input UpdateProfileInput) (*dom
 	return user, nil
 }
 
+// ChangePassword mengganti password setelah verifikasi password lama.
 func (u *userUsecase) ChangePassword(userID uint, currentPassword, newPassword string) error {
 	user, err := u.GetMe(userID)
 	if err != nil {
@@ -107,6 +111,7 @@ func (u *userUsecase) ChangePassword(userID uint, currentPassword, newPassword s
 	return u.userRepo.Update(user)
 }
 
+// GetSettings mengambil konfigurasi notifikasi/preferensi user.
 func (u *userUsecase) GetSettings(userID uint) (*domain.UserSetting, error) {
 	_, err := u.GetMe(userID)
 	if err != nil {
@@ -120,6 +125,7 @@ func (u *userUsecase) GetSettings(userID uint) (*domain.UserSetting, error) {
 	return &settings, nil
 }
 
+// UpdateSettings menyimpan perubahan preferensi notifikasi/dark mode/push token.
 func (u *userUsecase) UpdateSettings(userID uint, input UpdateSettingInput) (*domain.UserSetting, error) {
 	settings, err := u.GetSettings(userID)
 	if err != nil {

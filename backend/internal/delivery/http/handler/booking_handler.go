@@ -16,6 +16,7 @@ type BookingHandler struct {
 	db *gorm.DB
 }
 
+// NewBookingHandler membuat handler booking.
 func NewBookingHandler(uc usecase.BookingUsecase, db *gorm.DB) *BookingHandler {
 	return &BookingHandler{uc: uc, db: db}
 }
@@ -27,6 +28,7 @@ type createBookingRequest struct {
 	GuestCount   int    `json:"guest_count" binding:"required,gte=1"`
 }
 
+// Create membuat booking baru dari input tanggal dan jumlah tamu.
 func (h *BookingHandler) Create(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -62,6 +64,7 @@ func (h *BookingHandler) Create(c *gin.Context) {
 		helper.Error(c, http.StatusBadRequest, err.Error())
 		return
 	}
+	// Simpan notifikasi in-app sebagai feedback booking berhasil dibuat.
 	_ = h.db.Create(&domain.Notification{
 		UserID: userID,
 		Type:   "booking",
@@ -71,6 +74,7 @@ func (h *BookingHandler) Create(c *gin.Context) {
 	helper.Success(c, http.StatusCreated, booking)
 }
 
+// FindMyBookings mengambil riwayat booking milik user yang login.
 func (h *BookingHandler) FindMyBookings(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {

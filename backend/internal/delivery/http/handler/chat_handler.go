@@ -18,6 +18,7 @@ type ChatHandler struct {
 	db  *gorm.DB
 }
 
+// NewChatHandler membuat handler chat berbasis REST + websocket hub.
 func NewChatHandler(uc usecase.ChatUsecase, hub *ws.Hub, db *gorm.DB) *ChatHandler {
 	return &ChatHandler{uc: uc, hub: hub, db: db}
 }
@@ -29,6 +30,7 @@ type sendMessageRequest struct {
 	ImageURL   string `json:"image_url"`
 }
 
+// Send menyimpan pesan dan mengirimkannya realtime ke user penerima jika online.
 func (h *ChatHandler) Send(c *gin.Context) {
 	senderID, ok := getUserID(c)
 	if !ok {
@@ -58,6 +60,7 @@ func (h *ChatHandler) Send(c *gin.Context) {
 		"type":    "chat_message",
 		"message": msg,
 	})
+	// Notifikasi in-app dibuat agar penerima bisa melihat pesan baru dari inbox.
 	_ = h.db.Create(&domain.Notification{
 		UserID: req.ReceiverID,
 		Type:   "chat",
@@ -67,6 +70,7 @@ func (h *ChatHandler) Send(c *gin.Context) {
 	helper.Success(c, http.StatusCreated, msg)
 }
 
+// GetConversation mengambil histori chat antara user login dan peer tertentu.
 func (h *ChatHandler) GetConversation(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {

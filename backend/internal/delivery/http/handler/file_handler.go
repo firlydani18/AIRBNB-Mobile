@@ -14,10 +14,12 @@ type FileHandler struct {
 	uploader storage.ImageUploader
 }
 
+// NewFileHandler membuat handler upload file.
 func NewFileHandler(uploader storage.ImageUploader) *FileHandler {
 	return &FileHandler{uploader: uploader}
 }
 
+// UploadPropertyImage menerima file multipart lalu mengembalikan URL final.
 func (h *FileHandler) UploadPropertyImage(c *gin.Context) {
 	fileHeader, err := c.FormFile("file")
 	if err != nil {
@@ -44,6 +46,7 @@ func (h *FileHandler) UploadPropertyImage(c *gin.Context) {
 	})
 }
 
+// sanitizeFilename mencegah nama file tidak valid/null.
 func sanitizeFilename(input string) string {
 	base := filepath.Base(strings.TrimSpace(input))
 	if base == "" || base == "." || base == "/" || base == "\\" {

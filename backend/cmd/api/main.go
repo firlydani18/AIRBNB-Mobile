@@ -14,12 +14,15 @@ import (
 )
 
 func main() {
+	// Muat seluruh konfigurasi aplikasi dari environment variable.
 	cfg := config.Load()
 
+	// Inisialisasi koneksi PostgreSQL.
 	db, err := database.NewPostgres(cfg)
 	if err != nil {
 		log.Fatalf("failed to connect database: %v", err)
 	}
+	// AutoMigrate menjaga skema DB sinkron dengan struct domain.
 	if err := db.AutoMigrate(
 		&domain.User{},
 		&domain.UserSetting{},
@@ -36,11 +39,13 @@ func main() {
 		log.Fatalf("failed to migrate database: %v", err)
 	}
 
+	// Wiring repository -> usecase (dependency injection sederhana).
 	userRepo := repository.NewUserRepository(db)
 	propertyRepo := repository.NewPropertyRepository(db)
 	bookingRepo := repository.NewBookingRepository(db)
 	chatRepo := repository.NewChatRepository(db)
 
+	// Inisialisasi business logic per modul.
 	authUC := usecase.NewAuthUsecase(userRepo, cfg)
 	userUC := usecase.NewUserUsecase(userRepo, db)
 	propertyUC := usecase.NewPropertyUsecase(propertyRepo)
@@ -48,6 +53,7 @@ func main() {
 	chatUC := usecase.NewChatUsecase(chatRepo)
 
 	router := gin.Default()
+	// CORS wajib untuk komunikasi app mobile/web ke API.
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     cfg.CORSOrigins,
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
@@ -56,6 +62,7 @@ func main() {
 		AllowCredentials: true,
 	}))
 
+	// Daftarkan seluruh route API (auth, property, booking, chat, dll).
 	httpDelivery.RegisterRoutes(router, db, cfg, authUC, userUC, propertyUC, bookingUC, chatUC)
 
 	log.Printf("server running on %s", cfg.ServerPort)

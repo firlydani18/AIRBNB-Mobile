@@ -14,6 +14,7 @@ type AuthHandler struct {
 	uc usecase.AuthUsecase
 }
 
+// NewAuthHandler membuat instance handler auth.
 func NewAuthHandler(uc usecase.AuthUsecase) *AuthHandler {
 	return &AuthHandler{uc: uc}
 }
@@ -25,6 +26,7 @@ type registerRequest struct {
 	Role     string `json:"role"`
 }
 
+// Register menangani pembuatan akun baru.
 func (h *AuthHandler) Register(c *gin.Context) {
 	var req registerRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -55,6 +57,7 @@ type loginRequest struct {
 	Password string `json:"password" binding:"required"`
 }
 
+// Login memvalidasi kredensial lalu mengembalikan pasangan token.
 func (h *AuthHandler) Login(c *gin.Context) {
 	var req loginRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -77,6 +80,7 @@ type refreshRequest struct {
 	RefreshToken string `json:"refresh_token" binding:"required"`
 }
 
+// Refresh menukar refresh token menjadi access token baru.
 func (h *AuthHandler) Refresh(c *gin.Context) {
 	var req refreshRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -91,28 +95,33 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 	helper.Success(c, http.StatusOK, tokens)
 }
 
+// Logout placeholder untuk konsistensi endpoint auth.
 func (h *AuthHandler) Logout(c *gin.Context) {
 	helper.Success(c, http.StatusOK, gin.H{"message": "logged out"})
 }
 
+// ForgotPassword placeholder alur kirim OTP reset password.
 func (h *AuthHandler) ForgotPassword(c *gin.Context) {
 	helper.Success(c, http.StatusOK, gin.H{
 		"message": "otp reset password has been sent (demo response)",
 	})
 }
 
+// ResetPassword placeholder alur reset password.
 func (h *AuthHandler) ResetPassword(c *gin.Context) {
 	helper.Success(c, http.StatusOK, gin.H{
 		"message": "password reset success (demo response)",
 	})
 }
 
+// VerifyOTP placeholder verifikasi OTP.
 func (h *AuthHandler) VerifyOTP(c *gin.Context) {
 	helper.Success(c, http.StatusOK, gin.H{
 		"message": "otp verified (demo response)",
 	})
 }
 
+// GoogleLogin placeholder callback login Google OAuth.
 func (h *AuthHandler) GoogleLogin(c *gin.Context) {
 	helper.Success(c, http.StatusOK, gin.H{
 		"message": "google login callback placeholder",

@@ -55,11 +55,13 @@ class PropertyFeedNotifier extends StateNotifier<PropertyFeedState> {
   static const int _pageSize = 10;
 
   Future<void> initialLoad() async {
+    // First load hanya dijalankan sekali saat notifier dibuat.
     if (state.items.isNotEmpty || state.isLoading) return;
     await refresh();
   }
 
   Future<void> refresh() async {
+    // Reset list + pagination, lalu muat data dari halaman pertama.
     state = state.copyWith(
       isLoading: true,
       hasMore: true,
@@ -86,6 +88,7 @@ class PropertyFeedNotifier extends StateNotifier<PropertyFeedState> {
   }
 
   Future<void> fetchMore() async {
+    // Infinite scroll: ambil data lanjutan berdasarkan offset saat ini.
     if (state.isLoading || !state.hasMore) return;
     state = state.copyWith(isLoading: true);
     try {
@@ -108,6 +111,7 @@ class PropertyFeedNotifier extends StateNotifier<PropertyFeedState> {
   }
 
   Future<void> updateQuery(String value) async {
+    // Set query baru lalu reload data agar hasil search terbarui.
     state = state.copyWith(query: value);
     await refresh();
   }

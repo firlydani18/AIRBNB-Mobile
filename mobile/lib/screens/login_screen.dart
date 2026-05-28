@@ -6,6 +6,7 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Tampilan login starter; belum terhubung endpoint auth real.
     return Scaffold(
       body: SafeArea(
         child: Padding(

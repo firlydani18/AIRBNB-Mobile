@@ -14,6 +14,7 @@ import '../screens/register_screen.dart';
 import '../screens/wishlist_screen.dart';
 
 final GoRouter appRouter = GoRouter(
+  // Default diarahkan ke login agar alur auth lebih jelas saat pertama buka.
   initialLocation: '/login',
   routes: [
     GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),

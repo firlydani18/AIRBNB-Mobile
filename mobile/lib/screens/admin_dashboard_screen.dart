@@ -5,6 +5,7 @@ class AdminDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Dashboard admin sederhana untuk menampilkan metrik utama.
     return Scaffold(
       appBar: AppBar(title: const Text('Admin Dashboard')),
       body: GridView.count(
@@ -31,6 +32,7 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Kartu metrik reusable untuk ringkasan data dashboard.
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),

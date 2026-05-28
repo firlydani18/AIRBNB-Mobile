@@ -6,6 +6,7 @@ class RegisterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Form registrasi starter; validasi dan submit API bisa ditambahkan berikutnya.
     return Scaffold(
       appBar: AppBar(title: const Text('Register')),
       body: Padding(

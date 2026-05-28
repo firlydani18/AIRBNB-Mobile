@@ -2,6 +2,7 @@ import '../models/property_model.dart';
 import '../services/api_client.dart';
 
 class PropertyRepository {
+  // fetchProperties mengambil listing property dengan query dinamis.
   Future<List<PropertyModel>> fetchProperties({
     String? location,
     String? category,

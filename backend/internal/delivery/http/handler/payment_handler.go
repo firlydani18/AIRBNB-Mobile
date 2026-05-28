@@ -18,6 +18,7 @@ type PaymentHandler struct {
 	cfg config.Config
 }
 
+// NewPaymentHandler membuat handler pembayaran.
 func NewPaymentHandler(db *gorm.DB, cfg config.Config) *PaymentHandler {
 	return &PaymentHandler{db: db, cfg: cfg}
 }
@@ -26,7 +27,9 @@ type mockPayRequest struct {
 	BookingID uint `json:"booking_id" binding:"required"`
 }
 
+// MockPay mensimulasikan pembayaran booking untuk mode demo/portfolio.
 func (h *PaymentHandler) MockPay(c *gin.Context) {
+	// Mock payment dipakai untuk demo portfolio saat gateway real belum diaktifkan.
 	userID, ok := getUserID(c)
 	if !ok {
 		helper.Error(c, http.StatusUnauthorized, "unauthorized")
@@ -61,6 +64,7 @@ func (h *PaymentHandler) MockPay(c *gin.Context) {
 	}
 
 	if err := h.db.Transaction(func(tx *gorm.DB) error {
+		// Replace payment lama (jika ada), simpan payment baru, lalu update status booking.
 		if err := tx.Where("booking_id = ?", booking.ID).Delete(&domain.Payment{}).Error; err != nil {
 			return err
 		}
@@ -85,6 +89,7 @@ func (h *PaymentHandler) MockPay(c *gin.Context) {
 	helper.Success(c, http.StatusCreated, payment)
 }
 
+// History mengambil riwayat pembayaran milik user login.
 func (h *PaymentHandler) History(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -115,6 +120,7 @@ func (h *PaymentHandler) History(c *gin.Context) {
 	helper.Success(c, http.StatusOK, payments)
 }
 
+// Invoice mengembalikan ringkasan invoice berdasarkan booking.
 func (h *PaymentHandler) Invoice(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -152,7 +158,11 @@ type checkoutRequest struct {
 	Method    string `json:"method" binding:"required"`
 }
 
+// Checkout memilih metode checkout (mock atau midtrans) dan menyiapkan respons lanjutannya.
 func (h *PaymentHandler) Checkout(c *gin.Context) {
+	// Endpoint ini bertindak sebagai gateway selector:
+	// method=mock -> alur demo
+	// method=midtrans -> generate payload redirect config-based
 	userID, ok := getUserID(c)
 	if !ok {
 		helper.Error(c, http.StatusUnauthorized, "unauthorized")
@@ -187,6 +197,7 @@ func (h *PaymentHandler) Checkout(c *gin.Context) {
 	}
 
 	if strings.TrimSpace(h.cfg.MidtransServerKey) == "" || strings.TrimSpace(h.cfg.MidtransClientKey) == "" {
+		// Validasi konfigurasi supaya error cepat terlihat di tahap setup.
 		helper.Error(c, http.StatusBadRequest, "midtrans is not configured, fill MIDTRANS_SERVER_KEY and MIDTRANS_CLIENT_KEY")
 		return
 	}

@@ -14,6 +14,7 @@ type ReviewHandler struct {
 	db *gorm.DB
 }
 
+// NewReviewHandler membuat handler review.
 func NewReviewHandler(db *gorm.DB) *ReviewHandler {
 	return &ReviewHandler{db: db}
 }
@@ -25,6 +26,7 @@ type createReviewRequest struct {
 	Comment    string `json:"comment" binding:"required,min=2"`
 }
 
+// Create menambahkan review baru untuk property yang sudah dibooking.
 func (h *ReviewHandler) Create(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -52,6 +54,7 @@ func (h *ReviewHandler) Create(c *gin.Context) {
 	helper.Success(c, http.StatusCreated, review)
 }
 
+// FindByProperty mengambil seluruh review milik sebuah property.
 func (h *ReviewHandler) FindByProperty(c *gin.Context) {
 	propertyID, err := strconv.Atoi(c.Param("propertyId"))
 	if err != nil {

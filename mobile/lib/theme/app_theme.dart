@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppTheme {
+  // light mendefinisikan tema terang ala gaya Airbnb.
   static ThemeData light() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFFFF5A5F),
@@ -17,6 +18,7 @@ class AppTheme {
     );
   }
 
+  // dark mendefinisikan tema gelap untuk kenyamanan malam hari.
   static ThemeData dark() {
     return ThemeData(
       useMaterial3: true,

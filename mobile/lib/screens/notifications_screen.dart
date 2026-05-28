@@ -16,9 +16,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   void initState() {
     super.initState();
+    // Muat notifikasi pertama kali saat halaman dibuka.
     _load();
   }
 
+  // _load mengambil list notifikasi dari API.
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -40,6 +42,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
+  // _markRead menandai notifikasi sebagai sudah dibaca lalu refresh list.
   Future<void> _markRead(int id) async {
     await ApiClient.dio.put('/users/me/notifications/$id/read');
     await _load();
@@ -47,6 +50,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Tampilkan state loading, error, atau list notifikasi.
     return Scaffold(
       appBar: AppBar(title: const Text('Notifications')),
       body: RefreshIndicator(

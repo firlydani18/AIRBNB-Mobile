@@ -35,6 +35,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    // Deteksi posisi scroll untuk menjalankan pagination otomatis.
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent - 200) {
@@ -75,6 +76,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               TextField(
                 controller: _searchController,
+                // Debounce agar request search tidak dipanggil setiap karakter.
                 onChanged: (value) =>
                     _debouncer(() => notifier.updateQuery(value)),
                 decoration: InputDecoration(
@@ -141,6 +143,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               if (feed.isLoading && feed.items.isNotEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16),
+                  // Loader ini muncul saat data halaman berikutnya sedang diambil.
                   child: Center(child: CircularProgressIndicator()),
                 ),
               if (!feed.hasMore && feed.items.isNotEmpty)

@@ -15,10 +15,12 @@ type UserHandler struct {
 	db *gorm.DB
 }
 
+// NewUserHandler membuat handler untuk endpoint user/profile.
 func NewUserHandler(uc usecase.UserUsecase, db *gorm.DB) *UserHandler {
 	return &UserHandler{uc: uc, db: db}
 }
 
+// Me mengambil profil user yang sedang login.
 func (h *UserHandler) Me(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -40,6 +42,7 @@ type updateProfileRequest struct {
 	AvatarURL string `json:"avatar_url"`
 }
 
+// UpdateProfile memperbarui data profil dasar user.
 func (h *UserHandler) UpdateProfile(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -70,6 +73,7 @@ type changePasswordRequest struct {
 	NewPassword     string `json:"new_password" binding:"required,min=8"`
 }
 
+// ChangePassword mengubah password setelah validasi password lama.
 func (h *UserHandler) ChangePassword(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -99,6 +103,7 @@ type updateSettingsRequest struct {
 	PushToken       string `json:"push_token"`
 }
 
+// GetSettings mengambil preferensi notifikasi/tampilan user.
 func (h *UserHandler) GetSettings(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -113,6 +118,7 @@ func (h *UserHandler) GetSettings(c *gin.Context) {
 	helper.Success(c, http.StatusOK, settings)
 }
 
+// UpdateSettings menyimpan perubahan preferensi user.
 func (h *UserHandler) UpdateSettings(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -141,6 +147,7 @@ func (h *UserHandler) UpdateSettings(c *gin.Context) {
 	helper.Success(c, http.StatusOK, settings)
 }
 
+// GetWishlist mengambil daftar property favorit user.
 func (h *UserHandler) GetWishlist(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -173,6 +180,7 @@ func (h *UserHandler) GetWishlist(c *gin.Context) {
 	})
 }
 
+// AddWishlist menambahkan property ke wishlist user.
 func (h *UserHandler) AddWishlist(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -196,6 +204,7 @@ func (h *UserHandler) AddWishlist(c *gin.Context) {
 	helper.Success(c, http.StatusCreated, item)
 }
 
+// RemoveWishlist menghapus property dari wishlist user.
 func (h *UserHandler) RemoveWishlist(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -215,6 +224,7 @@ func (h *UserHandler) RemoveWishlist(c *gin.Context) {
 	helper.Success(c, http.StatusOK, gin.H{"message": "wishlist removed"})
 }
 
+// Notifications mengambil notifikasi in-app user.
 func (h *UserHandler) Notifications(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {
@@ -230,6 +240,7 @@ func (h *UserHandler) Notifications(c *gin.Context) {
 	helper.Success(c, http.StatusOK, items)
 }
 
+// MarkNotificationRead menandai notifikasi tertentu sebagai telah dibaca.
 func (h *UserHandler) MarkNotificationRead(c *gin.Context) {
 	userID, ok := getUserID(c)
 	if !ok {

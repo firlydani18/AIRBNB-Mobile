@@ -23,6 +23,7 @@ func RegisterRoutes(
 	bookingUC usecase.BookingUsecase,
 	chatUC usecase.ChatUsecase,
 ) {
+	// Inisialisasi handler HTTP per domain/module.
 	authHandler := handler.NewAuthHandler(authUC)
 	userHandler := handler.NewUserHandler(userUC, db)
 	propertyHandler := handler.NewPropertyHandler(propertyUC)
@@ -33,17 +34,23 @@ func RegisterRoutes(
 	hub := ws.NewHub()
 	chatHandler := handler.NewChatHandler(chatUC, hub, db)
 
+	// Endpoint health check untuk monitoring sederhana.
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
+	// Expose file upload lokal agar bisa diakses via URL.
 	router.Static("/uploads", "./uploads")
+	// WebSocket endpoint untuk realtime chat.
 	router.GET("/ws", hub.Register)
 
+	// Prefix versi API untuk menjaga kompatibilitas endpoint.
 	api := router.Group("/api/v1")
+	// Rate limit global sederhana per IP.
 	api.Use(middleware.SimpleRateLimiter(120, time.Minute))
 
 	auth := api.Group("/auth")
 	{
+		// Alur autentikasi user.
 		auth.POST("/register", authHandler.Register)
 		auth.POST("/login", authHandler.Login)
 		auth.POST("/refresh", authHandler.Refresh)
@@ -56,6 +63,7 @@ func RegisterRoutes(
 
 	properties := api.Group("/properties")
 	{
+		// Discovery dan manajemen listing property.
 		properties.GET("", propertyHandler.FindAll)
 		properties.GET("/:id", propertyHandler.FindByID)
 		properties.POST("", middleware.RequireAuth(cfg), middleware.RequireRoles("host", "admin"), propertyHandler.Create)
@@ -66,6 +74,7 @@ func RegisterRoutes(
 	bookings := api.Group("/bookings")
 	bookings.Use(middleware.RequireAuth(cfg))
 	{
+		// Booking wajib login.
 		bookings.POST("", bookingHandler.Create)
 		bookings.GET("", bookingHandler.FindMyBookings)
 	}
@@ -73,6 +82,7 @@ func RegisterRoutes(
 	users := api.Group("/users")
 	users.Use(middleware.RequireAuth(cfg))
 	{
+		// Endpoint profil, settings, wishlist, notifikasi user.
 		users.GET("/me", userHandler.Me)
 		users.PUT("/me", userHandler.UpdateProfile)
 		users.PUT("/me/password", userHandler.ChangePassword)
@@ -88,6 +98,7 @@ func RegisterRoutes(
 	payments := api.Group("/payments")
 	payments.Use(middleware.RequireAuth(cfg))
 	{
+		// Checkout + riwayat transaksi.
 		payments.POST("/checkout", paymentHandler.Checkout)
 		payments.POST("/mock/pay", paymentHandler.MockPay)
 		payments.GET("/history", paymentHandler.History)
@@ -97,6 +108,7 @@ func RegisterRoutes(
 	files := api.Group("/files")
 	files.Use(middleware.RequireAuth(cfg))
 	{
+		// Upload image property (host/admin only).
 		files.POST("/upload/property-image", middleware.RequireRoles("host", "admin"), fileHandler.UploadPropertyImage)
 	}
 

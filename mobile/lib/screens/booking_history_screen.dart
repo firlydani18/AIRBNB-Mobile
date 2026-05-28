@@ -16,9 +16,11 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
   @override
   void initState() {
     super.initState();
+    // Muat riwayat booking saat screen pertama dibuka.
     _load();
   }
 
+  // _load mengambil data booking milik user login.
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -43,6 +45,7 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Menampilkan daftar booking beserta status dan total pembayaran.
     return Scaffold(
       appBar: AppBar(title: const Text('Booking History')),
       body: RefreshIndicator(

@@ -15,6 +15,7 @@ type Hub struct {
 	clients map[uint]*websocket.Conn
 }
 
+// NewHub membuat in-memory registry koneksi websocket per user.
 func NewHub() *Hub {
 	return &Hub{
 		clients: map[uint]*websocket.Conn{},
@@ -25,6 +26,7 @@ var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool { return true },
 }
 
+// Register mendaftarkan koneksi websocket user ke hub.
 func (h *Hub) Register(c *gin.Context) {
 	userIDStr := c.Query("user_id")
 	userIDRaw, err := strconv.Atoi(userIDStr)
@@ -40,10 +42,12 @@ func (h *Hub) Register(c *gin.Context) {
 		return
 	}
 
+	// Simpan koneksi aktif untuk user ini.
 	h.mu.Lock()
 	h.clients[userID] = conn
 	h.mu.Unlock()
 
+	// Read loop dipakai untuk menjaga koneksi tetap hidup sampai client disconnect.
 	for {
 		_, _, err := conn.ReadMessage()
 		if err != nil {
@@ -57,6 +61,7 @@ func (h *Hub) Register(c *gin.Context) {
 	_ = conn.Close()
 }
 
+// SendToUser mengirim payload JSON ke user target bila sedang online.
 func (h *Hub) SendToUser(userID uint, payload any) {
 	h.mu.RLock()
 	conn := h.clients[userID]

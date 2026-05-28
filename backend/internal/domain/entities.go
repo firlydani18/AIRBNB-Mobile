@@ -5,11 +5,13 @@ import "time"
 type Role string
 
 const (
+	// Daftar role default aplikasi.
 	RoleGuest Role = "guest"
 	RoleHost  Role = "host"
 	RoleAdmin Role = "admin"
 )
 
+// User menyimpan akun utama aplikasi.
 type User struct {
 	ID           uint        `gorm:"primaryKey" json:"id"`
 	FullName     string      `gorm:"size:120;not null" json:"full_name"`
@@ -24,6 +26,7 @@ type User struct {
 	Settings     UserSetting `gorm:"foreignKey:UserID" json:"settings"`
 }
 
+// Property merepresentasikan listing penginapan.
 type Property struct {
 	ID            uint       `gorm:"primaryKey" json:"id"`
 	HostID        uint       `gorm:"index;not null" json:"host_id"`
@@ -48,6 +51,7 @@ type Property struct {
 	Amenities     []Amenity `gorm:"many2many:property_amenities;"`
 }
 
+// PropertyImage menyimpan galeri gambar property.
 type PropertyImage struct {
 	ID         uint      `gorm:"primaryKey" json:"id"`
 	PropertyID uint      `gorm:"index;not null" json:"property_id"`
@@ -56,6 +60,7 @@ type PropertyImage struct {
 	CreatedAt  time.Time `json:"created_at"`
 }
 
+// Amenity adalah fasilitas yang bisa dimiliki property.
 type Amenity struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Name      string    `gorm:"size:80;uniqueIndex;not null" json:"name"`
@@ -63,6 +68,7 @@ type Amenity struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// Booking menyimpan transaksi pemesanan user.
 type Booking struct {
 	ID           uint       `gorm:"primaryKey" json:"id"`
 	UserID       uint       `gorm:"index;not null" json:"user_id"`
@@ -82,6 +88,7 @@ type Booking struct {
 	Property     Property   `gorm:"foreignKey:PropertyID" json:"property"`
 }
 
+// Payment menyimpan data pembayaran booking.
 type Payment struct {
 	ID          uint      `gorm:"primaryKey" json:"id"`
 	BookingID   uint      `gorm:"uniqueIndex;not null" json:"booking_id"`
@@ -94,6 +101,7 @@ type Payment struct {
 	UpdatedAt   time.Time `json:"updated_at"`
 }
 
+// Review menyimpan ulasan user terhadap property.
 type Review struct {
 	ID         uint       `gorm:"primaryKey" json:"id"`
 	BookingID  uint       `gorm:"index;not null" json:"booking_id"`
@@ -107,6 +115,7 @@ type Review struct {
 	UpdatedAt  time.Time  `json:"updated_at"`
 }
 
+// Message menyimpan pesan chat antar user.
 type Message struct {
 	ID         uint      `gorm:"primaryKey" json:"id"`
 	SenderID   uint      `gorm:"index;not null" json:"sender_id"`
@@ -118,6 +127,7 @@ type Message struct {
 	CreatedAt  time.Time `json:"created_at"`
 }
 
+// Notification menyimpan notifikasi in-app.
 type Notification struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	UserID    uint      `gorm:"index;not null" json:"user_id"`
@@ -128,6 +138,7 @@ type Notification struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+// Wishlist menyimpan daftar property favorit user.
 type Wishlist struct {
 	ID         uint      `gorm:"primaryKey" json:"id"`
 	UserID     uint      `gorm:"index;not null" json:"user_id"`
@@ -135,6 +146,7 @@ type Wishlist struct {
 	CreatedAt  time.Time `json:"created_at"`
 }
 
+// UserSetting menyimpan preferensi notifikasi dan tampilan user.
 type UserSetting struct {
 	ID              uint      `gorm:"primaryKey" json:"id"`
 	UserID          uint      `gorm:"uniqueIndex;not null" json:"user_id"`

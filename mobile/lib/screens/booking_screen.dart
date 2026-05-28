@@ -25,6 +25,9 @@ class _BookingScreenState extends State<BookingScreen> {
   }
 
   Future<void> _createBooking() async {
+    // Demo flow:
+    // 1) Buat booking dari input user
+    // 2) Simulasikan pembayaran via endpoint mock
     setState(() {
       _loading = true;
       _message = '';

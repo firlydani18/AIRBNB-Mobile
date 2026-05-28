@@ -28,14 +28,17 @@ type propertyRepository struct {
 	db *gorm.DB
 }
 
+// NewPropertyRepository membuat implementasi repository property.
 func NewPropertyRepository(db *gorm.DB) PropertyRepository {
 	return &propertyRepository{db: db}
 }
 
+// Create menyimpan property baru beserta relasi yang disertakan.
 func (r *propertyRepository) Create(property *domain.Property) error {
 	return r.db.Create(property).Error
 }
 
+// Update mengubah data property dan mengganti daftar image bila tersedia.
 func (r *propertyRepository) Update(property *domain.Property) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
 		if err := tx.Save(property).Error; err != nil {
@@ -56,10 +59,12 @@ func (r *propertyRepository) Update(property *domain.Property) error {
 	})
 }
 
+// DeleteByID melakukan soft-delete dengan mengisi deleted_at.
 func (r *propertyRepository) DeleteByID(id uint) error {
 	return r.db.Model(&domain.Property{}).Where("id = ?", id).Update("deleted_at", gorm.Expr("NOW()")).Error
 }
 
+// FindByID mengambil detail property lengkap dengan image dan amenity.
 func (r *propertyRepository) FindByID(id uint) (*domain.Property, error) {
 	var p domain.Property
 	err := r.db.
@@ -73,6 +78,7 @@ func (r *propertyRepository) FindByID(id uint) (*domain.Property, error) {
 	return &p, nil
 }
 
+// FindAll mengambil listing property dengan filter/sort/pagination.
 func (r *propertyRepository) FindAll(filter PropertyFilter) ([]domain.Property, error) {
 	var properties []domain.Property
 	q := r.db.

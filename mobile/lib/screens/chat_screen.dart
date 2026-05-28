@@ -5,6 +5,7 @@ class ChatScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // UI chat dasar; integrasi websocket client dapat ditambahkan di fase lanjutan.
     return Scaffold(
       appBar: AppBar(title: const Text('Chat')),
       body: Column(

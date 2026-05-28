@@ -6,6 +6,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Menu pintasan fitur user/host/admin dalam satu halaman profil.
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: ListView(
