@@ -4,17 +4,20 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/aku/mobile-airbnb/backend/internal/domain"
 	"github.com/aku/mobile-airbnb/backend/internal/helper"
 	"github.com/aku/mobile-airbnb/backend/internal/usecase"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 type BookingHandler struct {
 	uc usecase.BookingUsecase
+	db *gorm.DB
 }
 
-func NewBookingHandler(uc usecase.BookingUsecase) *BookingHandler {
-	return &BookingHandler{uc: uc}
+func NewBookingHandler(uc usecase.BookingUsecase, db *gorm.DB) *BookingHandler {
+	return &BookingHandler{uc: uc, db: db}
 }
 
 type createBookingRequest struct {
@@ -59,6 +62,12 @@ func (h *BookingHandler) Create(c *gin.Context) {
 		helper.Error(c, http.StatusBadRequest, err.Error())
 		return
 	}
+	_ = h.db.Create(&domain.Notification{
+		UserID: userID,
+		Type:   "booking",
+		Title:  "Booking Created",
+		Body:   "Booking kamu berhasil dibuat dan menunggu pembayaran.",
+	}).Error
 	helper.Success(c, http.StatusCreated, booking)
 }
 

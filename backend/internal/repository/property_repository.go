@@ -10,6 +10,8 @@ type PropertyFilter struct {
 	Category string
 	MinPrice float64
 	MaxPrice float64
+	Guest    int
+	SortBy   string
 	Limit    int
 	Offset   int
 }
@@ -35,7 +37,23 @@ func (r *propertyRepository) Create(property *domain.Property) error {
 }
 
 func (r *propertyRepository) Update(property *domain.Property) error {
-	return r.db.Save(property).Error
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Save(property).Error; err != nil {
+			return err
+		}
+		if len(property.Images) > 0 {
+			if err := tx.Where("property_id = ?", property.ID).Delete(&domain.PropertyImage{}).Error; err != nil {
+				return err
+			}
+			for idx := range property.Images {
+				property.Images[idx].PropertyID = property.ID
+			}
+			if err := tx.Create(&property.Images).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 func (r *propertyRepository) DeleteByID(id uint) error {
@@ -73,6 +91,9 @@ func (r *propertyRepository) FindAll(filter PropertyFilter) ([]domain.Property, 
 	if filter.MaxPrice > 0 {
 		q = q.Where("price_per_night <= ?", filter.MaxPrice)
 	}
+	if filter.Guest > 0 {
+		q = q.Where("max_guest >= ?", filter.Guest)
+	}
 	if filter.Limit <= 0 || filter.Limit > 100 {
 		filter.Limit = 20
 	}
@@ -80,9 +101,19 @@ func (r *propertyRepository) FindAll(filter PropertyFilter) ([]domain.Property, 
 		filter.Offset = 0
 	}
 
+	sortExpr := "created_at DESC"
+	switch filter.SortBy {
+	case "cheapest":
+		sortExpr = "price_per_night ASC"
+	case "highest_rating":
+		sortExpr = "average_rating DESC"
+	case "most_popular":
+		sortExpr = "review_count DESC"
+	}
+
 	if err := q.
 		Preload("Images").
-		Order("created_at DESC").
+		Order(sortExpr).
 		Limit(filter.Limit).
 		Offset(filter.Offset).
 		Find(&properties).Error; err != nil {

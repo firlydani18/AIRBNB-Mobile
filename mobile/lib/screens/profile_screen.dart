@@ -23,12 +23,17 @@ class ProfileScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.favorite_outline),
                   title: const Text('Wishlist'),
-                  onTap: () {},
+                  onTap: () => context.push('/wishlist'),
                 ),
                 ListTile(
                   leading: const Icon(Icons.calendar_month_outlined),
                   title: const Text('Booking History'),
-                  onTap: () {},
+                  onTap: () => context.push('/bookings'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.notifications_none_outlined),
+                  title: const Text('Notifications'),
+                  onTap: () => context.push('/notifications'),
                 ),
                 ListTile(
                   leading: const Icon(Icons.chat_bubble_outline),

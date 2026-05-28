@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class PropertyDetailScreen extends StatelessWidget {
   final String id;
@@ -18,17 +19,25 @@ class PropertyDetailScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
               color: Theme.of(context).colorScheme.primaryContainer,
             ),
-            child: const Center(child: Icon(Icons.photo_library_outlined, size: 56)),
+            child: const Center(
+              child: Icon(Icons.photo_library_outlined, size: 56),
+            ),
           ),
           const SizedBox(height: 16),
-          Text('Property #$id', style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            'Property #$id',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
           const SizedBox(height: 8),
           Text(
             'Detail property lengkap: deskripsi, host, review, map, dan booking widget.',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: () {}, child: const Text('Book Now')),
+          FilledButton(
+            onPressed: () => context.push('/booking/$id'),
+            child: const Text('Book Now'),
+          ),
         ],
       ),
     );

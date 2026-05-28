@@ -11,7 +11,9 @@ class ChatScreen extends StatelessWidget {
         children: [
           const Expanded(
             child: Center(
-              child: Text('Realtime chat (WebSocket) siap diintegrasikan ke endpoint backend.'),
+              child: Text(
+                'Realtime chat (WebSocket) siap diintegrasikan ke endpoint backend.',
+              ),
             ),
           ),
           Padding(
@@ -22,7 +24,9 @@ class ChatScreen extends StatelessWidget {
                   child: TextField(
                     decoration: InputDecoration(
                       hintText: 'Tulis pesan...',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),

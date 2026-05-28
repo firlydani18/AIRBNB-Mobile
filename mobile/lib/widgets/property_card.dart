@@ -5,11 +5,7 @@ class PropertyCard extends StatelessWidget {
   final PropertyModel property;
   final VoidCallback onTap;
 
-  const PropertyCard({
-    super.key,
-    required this.property,
-    required this.onTap,
-  });
+  const PropertyCard({super.key, required this.property, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -26,8 +22,14 @@ class PropertyCard extends StatelessWidget {
           ),
           child: const Icon(Icons.home_work_outlined),
         ),
-        title: Text(property.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text('${property.location} • Rp${property.pricePerNight.toStringAsFixed(0)}/malam'),
+        title: Text(
+          property.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          '${property.location} • Rp${property.pricePerNight.toStringAsFixed(0)}/malam',
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

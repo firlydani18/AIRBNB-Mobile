@@ -12,6 +12,20 @@ type Config struct {
 	JWTRefreshSecret string
 	JWTIssuer        string
 	CORSOrigins      []string
+	AppBaseURL       string
+
+	MidtransServerKey  string
+	MidtransClientKey  string
+	MidtransMerchantID string
+	MidtransSnapURL    string
+
+	CloudinaryCloudName    string
+	CloudinaryAPIKey       string
+	CloudinaryAPISecret    string
+	CloudinaryUploadPreset string
+
+	FirebaseProjectID string
+	FirebaseApiKey    string
 }
 
 func Load() Config {
@@ -22,6 +36,20 @@ func Load() Config {
 		JWTRefreshSecret: getEnv("JWT_REFRESH_SECRET", "dev-refresh-secret"),
 		JWTIssuer:        getEnv("JWT_ISSUER", "mobile-airbnb"),
 		CORSOrigins:      splitCSV(getEnv("CORS_ORIGINS", "*")),
+		AppBaseURL:       getEnv("APP_BASE_URL", "http://localhost:8080"),
+
+		MidtransServerKey:  getEnv("MIDTRANS_SERVER_KEY", ""),
+		MidtransClientKey:  getEnv("MIDTRANS_CLIENT_KEY", ""),
+		MidtransMerchantID: getEnv("MIDTRANS_MERCHANT_ID", ""),
+		MidtransSnapURL:    getEnv("MIDTRANS_SNAP_URL", "https://app.sandbox.midtrans.com/snap/v2/vtweb"),
+
+		CloudinaryCloudName:    getEnv("CLOUDINARY_CLOUD_NAME", ""),
+		CloudinaryAPIKey:       getEnv("CLOUDINARY_API_KEY", ""),
+		CloudinaryAPISecret:    getEnv("CLOUDINARY_API_SECRET", ""),
+		CloudinaryUploadPreset: getEnv("CLOUDINARY_UPLOAD_PRESET", ""),
+
+		FirebaseProjectID: getEnv("FIREBASE_PROJECT_ID", ""),
+		FirebaseApiKey:    getEnv("FIREBASE_API_KEY", ""),
 	}
 }
 

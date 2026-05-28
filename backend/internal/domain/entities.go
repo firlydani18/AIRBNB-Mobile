@@ -11,16 +11,17 @@ const (
 )
 
 type User struct {
-	ID           uint       `gorm:"primaryKey" json:"id"`
-	FullName     string     `gorm:"size:120;not null" json:"full_name"`
-	Email        string     `gorm:"size:160;uniqueIndex;not null" json:"email"`
-	PasswordHash string     `gorm:"size:255;not null" json:"-"`
-	Phone        string     `gorm:"size:30" json:"phone"`
-	AvatarURL    string     `gorm:"size:255" json:"avatar_url"`
-	Role         Role       `gorm:"size:20;default:guest;not null" json:"role"`
-	DeletedAt    *time.Time `gorm:"index" json:"-"`
-	CreatedAt    time.Time  `json:"created_at"`
-	UpdatedAt    time.Time  `json:"updated_at"`
+	ID           uint        `gorm:"primaryKey" json:"id"`
+	FullName     string      `gorm:"size:120;not null" json:"full_name"`
+	Email        string      `gorm:"size:160;uniqueIndex;not null" json:"email"`
+	PasswordHash string      `gorm:"size:255;not null" json:"-"`
+	Phone        string      `gorm:"size:30" json:"phone"`
+	AvatarURL    string      `gorm:"size:255" json:"avatar_url"`
+	Role         Role        `gorm:"size:20;default:guest;not null" json:"role"`
+	DeletedAt    *time.Time  `gorm:"index" json:"-"`
+	CreatedAt    time.Time   `json:"created_at"`
+	UpdatedAt    time.Time   `json:"updated_at"`
+	Settings     UserSetting `gorm:"foreignKey:UserID" json:"settings"`
 }
 
 type Property struct {
@@ -132,4 +133,17 @@ type Wishlist struct {
 	UserID     uint      `gorm:"index;not null" json:"user_id"`
 	PropertyID uint      `gorm:"index;not null" json:"property_id"`
 	CreatedAt  time.Time `json:"created_at"`
+}
+
+type UserSetting struct {
+	ID              uint      `gorm:"primaryKey" json:"id"`
+	UserID          uint      `gorm:"uniqueIndex;not null" json:"user_id"`
+	BookingNotif    bool      `gorm:"default:true" json:"booking_notif"`
+	PaymentNotif    bool      `gorm:"default:true" json:"payment_notif"`
+	ChatNotif       bool      `gorm:"default:true" json:"chat_notif"`
+	MarketingNotif  bool      `gorm:"default:false" json:"marketing_notif"`
+	DarkModeEnabled bool      `gorm:"default:false" json:"dark_mode_enabled"`
+	PushToken       string    `gorm:"size:255" json:"push_token"`
+	UpdatedAt       time.Time `json:"updated_at"`
+	CreatedAt       time.Time `json:"created_at"`
 }

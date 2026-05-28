@@ -30,6 +30,17 @@ services:
       JWT_REFRESH_SECRET: dev-refresh-secret
       JWT_ISSUER: mobile-airbnb
       CORS_ORIGINS: "*"
+      APP_BASE_URL: http://localhost:8080
+      MIDTRANS_SERVER_KEY: ""
+      MIDTRANS_CLIENT_KEY: ""
+      MIDTRANS_MERCHANT_ID: ""
+      MIDTRANS_SNAP_URL: https://app.sandbox.midtrans.com/snap/v2/vtweb
+      CLOUDINARY_CLOUD_NAME: ""
+      CLOUDINARY_API_KEY: ""
+      CLOUDINARY_API_SECRET: ""
+      CLOUDINARY_UPLOAD_PRESET: ""
+      FIREBASE_PROJECT_ID: ""
+      FIREBASE_API_KEY: ""
     ports:
       - "8080:8080"
 

@@ -20,15 +20,16 @@ func NewPropertyHandler(uc usecase.PropertyUsecase) *PropertyHandler {
 }
 
 type createPropertyRequest struct {
-	Title         string  `json:"title" binding:"required,min=3"`
-	Description   string  `json:"description" binding:"required,min=10"`
-	Location      string  `json:"location" binding:"required"`
-	Category      string  `json:"category" binding:"required"`
-	PricePerNight float64 `json:"price_per_night" binding:"required,gt=0"`
-	MaxGuest      int     `json:"max_guest" binding:"required,gte=1"`
-	BedroomCount  int     `json:"bedroom_count" binding:"required,gte=0"`
-	BathroomCount int     `json:"bathroom_count" binding:"required,gte=0"`
-	HouseRules    string  `json:"house_rules"`
+	Title         string   `json:"title" binding:"required,min=3"`
+	Description   string   `json:"description" binding:"required,min=10"`
+	Location      string   `json:"location" binding:"required"`
+	Category      string   `json:"category" binding:"required"`
+	PricePerNight float64  `json:"price_per_night" binding:"required,gt=0"`
+	MaxGuest      int      `json:"max_guest" binding:"required,gte=1"`
+	BedroomCount  int      `json:"bedroom_count" binding:"required,gte=0"`
+	BathroomCount int      `json:"bathroom_count" binding:"required,gte=0"`
+	HouseRules    string   `json:"house_rules"`
+	ImageURLs     []string `json:"image_urls"`
 }
 
 func (h *PropertyHandler) Create(c *gin.Context) {
@@ -57,6 +58,12 @@ func (h *PropertyHandler) Create(c *gin.Context) {
 		HouseRules:    req.HouseRules,
 		Status:        "published",
 	}
+	for i, imageURL := range req.ImageURLs {
+		property.Images = append(property.Images, domain.PropertyImage{
+			ImageURL:  imageURL,
+			SortOrder: i,
+		})
+	}
 	if err := h.uc.Create(property); err != nil {
 		helper.Error(c, http.StatusBadRequest, err.Error())
 		return
@@ -67,6 +74,7 @@ func (h *PropertyHandler) Create(c *gin.Context) {
 func (h *PropertyHandler) FindAll(c *gin.Context) {
 	minPrice, _ := strconv.ParseFloat(c.Query("min_price"), 64)
 	maxPrice, _ := strconv.ParseFloat(c.Query("max_price"), 64)
+	guest, _ := strconv.Atoi(c.DefaultQuery("guest", "0"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "20"))
 	offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
 
@@ -75,6 +83,8 @@ func (h *PropertyHandler) FindAll(c *gin.Context) {
 		Category: c.Query("category"),
 		MinPrice: minPrice,
 		MaxPrice: maxPrice,
+		Guest:    guest,
+		SortBy:   c.Query("sort_by"),
 		Limit:    limit,
 		Offset:   offset,
 	}
@@ -127,6 +137,16 @@ func (h *PropertyHandler) Update(c *gin.Context) {
 	existing.BedroomCount = req.BedroomCount
 	existing.BathroomCount = req.BathroomCount
 	existing.HouseRules = req.HouseRules
+	if len(req.ImageURLs) > 0 {
+		existing.Images = make([]domain.PropertyImage, 0, len(req.ImageURLs))
+		for i, imageURL := range req.ImageURLs {
+			existing.Images = append(existing.Images, domain.PropertyImage{
+				PropertyID: existing.ID,
+				ImageURL:   imageURL,
+				SortOrder:  i,
+			})
+		}
+	}
 
 	if err := h.uc.Update(existing); err != nil {
 		helper.Error(c, http.StatusInternalServerError, err.Error())

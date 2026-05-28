@@ -22,6 +22,7 @@ func main() {
 	}
 	if err := db.AutoMigrate(
 		&domain.User{},
+		&domain.UserSetting{},
 		&domain.Property{},
 		&domain.PropertyImage{},
 		&domain.Amenity{},
@@ -41,6 +42,7 @@ func main() {
 	chatRepo := repository.NewChatRepository(db)
 
 	authUC := usecase.NewAuthUsecase(userRepo, cfg)
+	userUC := usecase.NewUserUsecase(userRepo, db)
 	propertyUC := usecase.NewPropertyUsecase(propertyRepo)
 	bookingUC := usecase.NewBookingUsecase(bookingRepo, propertyRepo)
 	chatUC := usecase.NewChatUsecase(chatRepo)
@@ -54,7 +56,7 @@ func main() {
 		AllowCredentials: true,
 	}))
 
-	httpDelivery.RegisterRoutes(router, db, cfg, authUC, propertyUC, bookingUC, chatUC)
+	httpDelivery.RegisterRoutes(router, db, cfg, authUC, userUC, propertyUC, bookingUC, chatUC)
 
 	log.Printf("server running on %s", cfg.ServerPort)
 	if err := router.Run(":" + cfg.ServerPort); err != nil {

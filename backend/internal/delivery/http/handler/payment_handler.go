@@ -1,0 +1,207 @@
+package handler
+
+import (
+	"fmt"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/aku/mobile-airbnb/backend/internal/config"
+	"github.com/aku/mobile-airbnb/backend/internal/domain"
+	"github.com/aku/mobile-airbnb/backend/internal/helper"
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+)
+
+type PaymentHandler struct {
+	db  *gorm.DB
+	cfg config.Config
+}
+
+func NewPaymentHandler(db *gorm.DB, cfg config.Config) *PaymentHandler {
+	return &PaymentHandler{db: db, cfg: cfg}
+}
+
+type mockPayRequest struct {
+	BookingID uint `json:"booking_id" binding:"required"`
+}
+
+func (h *PaymentHandler) MockPay(c *gin.Context) {
+	userID, ok := getUserID(c)
+	if !ok {
+		helper.Error(c, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	var req mockPayRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		helper.Error(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	var booking domain.Booking
+	if err := h.db.Where("id = ? AND user_id = ? AND deleted_at IS NULL", req.BookingID, userID).First(&booking).Error; err != nil {
+		helper.Error(c, http.StatusNotFound, "booking not found")
+		return
+	}
+
+	if booking.Status == "paid" {
+		helper.Error(c, http.StatusBadRequest, "booking already paid")
+		return
+	}
+
+	ref := fmt.Sprintf("MOCK-%d-%d", booking.ID, time.Now().Unix())
+	payment := &domain.Payment{
+		BookingID:   booking.ID,
+		Provider:    "mock-payment",
+		Status:      "paid",
+		ReferenceNo: ref,
+		Amount:      booking.TotalAmount,
+		PaidAt:      time.Now(),
+	}
+
+	if err := h.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("booking_id = ?", booking.ID).Delete(&domain.Payment{}).Error; err != nil {
+			return err
+		}
+		if err := tx.Create(payment).Error; err != nil {
+			return err
+		}
+		if err := tx.Model(&booking).Update("status", "paid").Error; err != nil {
+			return err
+		}
+		notification := &domain.Notification{
+			UserID: userID,
+			Type:   "payment",
+			Title:  "Payment Success",
+			Body:   fmt.Sprintf("Booking #%d berhasil dibayar.", booking.ID),
+		}
+		return tx.Create(notification).Error
+	}); err != nil {
+		helper.Error(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	helper.Success(c, http.StatusCreated, payment)
+}
+
+func (h *PaymentHandler) History(c *gin.Context) {
+	userID, ok := getUserID(c)
+	if !ok {
+		helper.Error(c, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	var bookings []domain.Booking
+	if err := h.db.Where("user_id = ? AND deleted_at IS NULL", userID).Find(&bookings).Error; err != nil {
+		helper.Error(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if len(bookings) == 0 {
+		helper.Success(c, http.StatusOK, []domain.Payment{})
+		return
+	}
+
+	ids := make([]uint, 0, len(bookings))
+	for _, b := range bookings {
+		ids = append(ids, b.ID)
+	}
+
+	var payments []domain.Payment
+	if err := h.db.Where("booking_id IN ?", ids).Order("created_at DESC").Find(&payments).Error; err != nil {
+		helper.Error(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	helper.Success(c, http.StatusOK, payments)
+}
+
+func (h *PaymentHandler) Invoice(c *gin.Context) {
+	userID, ok := getUserID(c)
+	if !ok {
+		helper.Error(c, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	bookingID, err := parseUintParam(c, "bookingId")
+	if err != nil {
+		helper.Error(c, http.StatusBadRequest, "invalid booking id")
+		return
+	}
+
+	var booking domain.Booking
+	if err := h.db.Preload("Property").Where("id = ? AND user_id = ?", bookingID, userID).First(&booking).Error; err != nil {
+		helper.Error(c, http.StatusNotFound, "booking not found")
+		return
+	}
+
+	var payment domain.Payment
+	if err := h.db.Where("booking_id = ?", booking.ID).First(&payment).Error; err != nil {
+		helper.Error(c, http.StatusNotFound, "payment not found")
+		return
+	}
+
+	helper.Success(c, http.StatusOK, gin.H{
+		"invoice_no": fmt.Sprintf("INV-%06d", booking.ID),
+		"booking":    booking,
+		"payment":    payment,
+		"issued_at":  time.Now(),
+	})
+}
+
+type checkoutRequest struct {
+	BookingID uint   `json:"booking_id" binding:"required"`
+	Method    string `json:"method" binding:"required"`
+}
+
+func (h *PaymentHandler) Checkout(c *gin.Context) {
+	userID, ok := getUserID(c)
+	if !ok {
+		helper.Error(c, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	var req checkoutRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		helper.Error(c, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	var booking domain.Booking
+	if err := h.db.Where("id = ? AND user_id = ? AND deleted_at IS NULL", req.BookingID, userID).First(&booking).Error; err != nil {
+		helper.Error(c, http.StatusNotFound, "booking not found")
+		return
+	}
+
+	method := strings.ToLower(strings.TrimSpace(req.Method))
+	if method == "mock" {
+		helper.Success(c, http.StatusOK, gin.H{
+			"method":      "mock",
+			"booking_id":  booking.ID,
+			"next_action": "call /api/v1/payments/mock/pay to finalize payment",
+		})
+		return
+	}
+
+	if method != "midtrans" {
+		helper.Error(c, http.StatusBadRequest, "unsupported method")
+		return
+	}
+
+	if strings.TrimSpace(h.cfg.MidtransServerKey) == "" || strings.TrimSpace(h.cfg.MidtransClientKey) == "" {
+		helper.Error(c, http.StatusBadRequest, "midtrans is not configured, fill MIDTRANS_SERVER_KEY and MIDTRANS_CLIENT_KEY")
+		return
+	}
+
+	orderID := fmt.Sprintf("ORDER-%d-%d", booking.ID, time.Now().Unix())
+	redirectURL := fmt.Sprintf("%s?order_id=%s&gross_amount=%.0f", strings.TrimSpace(h.cfg.MidtransSnapURL), orderID, booking.TotalAmount)
+	helper.Success(c, http.StatusOK, gin.H{
+		"method":          "midtrans",
+		"order_id":        orderID,
+		"redirect_url":    redirectURL,
+		"client_key":      h.cfg.MidtransClientKey,
+		"merchant_id":     h.cfg.MidtransMerchantID,
+		"status":          "pending",
+		"message":         "manual integration point ready, connect webhook to finalize booking status",
+		"booking_id":      booking.ID,
+		"transaction_amt": booking.TotalAmount,
+	})
+}

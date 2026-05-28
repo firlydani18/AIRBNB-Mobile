@@ -41,6 +41,48 @@ paths:
       summary: List authenticated user bookings
     post:
       summary: Create booking
+  /api/v1/users/me:
+    get:
+      summary: Get current user profile
+    put:
+      summary: Update current user profile
+  /api/v1/users/me/password:
+    put:
+      summary: Change current user password
+  /api/v1/users/me/settings:
+    get:
+      summary: Get notification settings
+    put:
+      summary: Update notification settings
+  /api/v1/users/me/wishlist:
+    get:
+      summary: Get my wishlist
+  /api/v1/users/me/wishlist/{propertyId}:
+    post:
+      summary: Add wishlist item
+    delete:
+      summary: Remove wishlist item
+  /api/v1/users/me/notifications:
+    get:
+      summary: Get user notifications
+  /api/v1/users/me/notifications/{notificationId}/read:
+    put:
+      summary: Mark notification as read
+  /api/v1/payments/mock/pay:
+    post:
+      summary: Simulate mock payment
+  /api/v1/payments/checkout:
+    post:
+      summary: Create checkout session (mock or midtrans)
+  /api/v1/payments/history:
+    get:
+      summary: Get transaction history
+  /api/v1/payments/invoice/{bookingId}:
+    get:
+      summary: Get booking invoice
+  /api/v1/files/upload/property-image:
+    post:
+      summary: Upload property image to Cloudinary or local storage
   /api/v1/reviews:
     post:
       summary: Create review
