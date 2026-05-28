@@ -14,6 +14,36 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/migrations:/docker-entrypoint-initdb.d/migrations
       - ./backend/scripts:/docker-entrypoint-initdb.d/scripts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mobile_airbnb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: mobile-airbnb-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: mobile-airbnb-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   backend:
     build:
@@ -23,14 +53,34 @@ services:
     restart: unless-stopped
     depends_on:
       - db
+      - redis
+      - rabbitmq
     environment:
       SERVER_PORT: 8080
+      SERVICE_NAME: mobile-airbnb-api
+      ENVIRONMENT: development
+      LOG_LEVEL: info
       DATABASE_URL: postgres://postgres:postgres@db:5432/mobile_airbnb?sslmode=disable
+      DB_MAX_OPEN_CONNS: 30
+      DB_MAX_IDLE_CONNS: 15
+      DB_CONN_MAX_LIFETIME_MIN: 30
+      DB_CONN_MAX_IDLE_TIME_MIN: 10
       JWT_SECRET: dev-secret
       JWT_REFRESH_SECRET: dev-refresh-secret
       JWT_ISSUER: mobile-airbnb
       CORS_ORIGINS: "*"
       APP_BASE_URL: http://localhost:8080
+      HTTP_READ_TIMEOUT_SEC: 10
+      HTTP_WRITE_TIMEOUT_SEC: 30
+      HTTP_IDLE_TIMEOUT_SEC: 60
+      RATE_LIMIT_PER_MIN: 120
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      QUEUE_WORKER_PREFETCH: 10
+      QUEUE_MAX_RETRIES: 5
+      QUEUE_RETRY_DELAY_MS: 5000
+      IDEMPOTENCY_TTL_HOURS: 24
+      JOB_RETENTION_DAYS: 14
       MIDTRANS_SERVER_KEY: ""
       MIDTRANS_CLIENT_KEY: ""
       MIDTRANS_MERCHANT_ID: ""
@@ -43,6 +93,11 @@ services:
       FIREBASE_API_KEY: ""
     ports:
       - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
 volumes:
   postgres_data:

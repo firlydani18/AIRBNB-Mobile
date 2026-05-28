@@ -167,3 +167,19 @@ CREATE TABLE IF NOT EXISTS user_settings (
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS background_jobs (
+  id BIGSERIAL PRIMARY KEY,
+  idempotency_key VARCHAR(160) NOT NULL UNIQUE,
+  job_type VARCHAR(80) NOT NULL,
+  queue_name VARCHAR(80) NOT NULL,
+  status VARCHAR(30) NOT NULL,
+  attempts INT NOT NULL DEFAULT 0,
+  last_error TEXT,
+  payload TEXT,
+  processed_at TIMESTAMP NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_background_jobs_status ON background_jobs(status);
+CREATE INDEX IF NOT EXISTS idx_background_jobs_job_type ON background_jobs(job_type);

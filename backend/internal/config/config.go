@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -14,6 +15,27 @@ type Config struct {
 	JWTIssuer        string
 	CORSOrigins      []string
 	AppBaseURL       string
+	ServiceName      string
+	Environment      string
+	LogLevel         string
+
+	HTTPReadTimeoutSec  int
+	HTTPWriteTimeoutSec int
+	HTTPIdleTimeoutSec  int
+
+	DBMaxOpenConns   int
+	DBMaxIdleConns   int
+	DBConnMaxLifeMin int
+	DBConnMaxIdleMin int
+
+	RateLimitPerMin     int
+	RedisURL            string
+	RabbitMQURL         string
+	QueueWorkerPrefetch int
+	QueueMaxRetries     int
+	QueueRetryDelayMs   int
+	IdempotencyTTLHrs   int
+	JobRetentionDays    int
 
 	// Kredensial Midtrans (opsional, diisi manual).
 	MidtransServerKey  string
@@ -42,6 +64,27 @@ func Load() Config {
 		JWTIssuer:        getEnv("JWT_ISSUER", "mobile-airbnb"),
 		CORSOrigins:      splitCSV(getEnv("CORS_ORIGINS", "*")),
 		AppBaseURL:       getEnv("APP_BASE_URL", "http://localhost:8080"),
+		ServiceName:      getEnv("SERVICE_NAME", "mobile-airbnb-api"),
+		Environment:      getEnv("ENVIRONMENT", "development"),
+		LogLevel:         getEnv("LOG_LEVEL", "info"),
+
+		HTTPReadTimeoutSec:  getEnvInt("HTTP_READ_TIMEOUT_SEC", 10),
+		HTTPWriteTimeoutSec: getEnvInt("HTTP_WRITE_TIMEOUT_SEC", 30),
+		HTTPIdleTimeoutSec:  getEnvInt("HTTP_IDLE_TIMEOUT_SEC", 60),
+
+		DBMaxOpenConns:   getEnvInt("DB_MAX_OPEN_CONNS", 30),
+		DBMaxIdleConns:   getEnvInt("DB_MAX_IDLE_CONNS", 15),
+		DBConnMaxLifeMin: getEnvInt("DB_CONN_MAX_LIFETIME_MIN", 30),
+		DBConnMaxIdleMin: getEnvInt("DB_CONN_MAX_IDLE_TIME_MIN", 10),
+
+		RateLimitPerMin:     getEnvInt("RATE_LIMIT_PER_MIN", 120),
+		RedisURL:            getEnv("REDIS_URL", ""),
+		RabbitMQURL:         getEnv("RABBITMQ_URL", ""),
+		QueueWorkerPrefetch: getEnvInt("QUEUE_WORKER_PREFETCH", 10),
+		QueueMaxRetries:     getEnvInt("QUEUE_MAX_RETRIES", 5),
+		QueueRetryDelayMs:   getEnvInt("QUEUE_RETRY_DELAY_MS", 5000),
+		IdempotencyTTLHrs:   getEnvInt("IDEMPOTENCY_TTL_HOURS", 24),
+		JobRetentionDays:    getEnvInt("JOB_RETENTION_DAYS", 14),
 
 		MidtransServerKey:  getEnv("MIDTRANS_SERVER_KEY", ""),
 		MidtransClientKey:  getEnv("MIDTRANS_CLIENT_KEY", ""),
@@ -81,4 +124,16 @@ func splitCSV(value string) []string {
 		return []string{"*"}
 	}
 	return out
+}
+
+func getEnvInt(key string, fallback int) int {
+	val := strings.TrimSpace(getEnv(key, ""))
+	if val == "" {
+		return fallback
+	}
+	parsed, err := strconv.Atoi(val)
+	if err != nil {
+		return fallback
+	}
+	return parsed
 }

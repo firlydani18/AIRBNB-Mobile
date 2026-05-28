@@ -1,7 +1,9 @@
 package handler
 
 import (
+	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -9,6 +11,7 @@ import (
 	"github.com/aku/mobile-airbnb/backend/internal/config"
 	"github.com/aku/mobile-airbnb/backend/internal/domain"
 	"github.com/aku/mobile-airbnb/backend/internal/helper"
+	"github.com/aku/mobile-airbnb/backend/internal/infrastructure/queue"
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
@@ -16,11 +19,12 @@ import (
 type PaymentHandler struct {
 	db  *gorm.DB
 	cfg config.Config
+	pub queue.Publisher
 }
 
 // NewPaymentHandler membuat handler pembayaran.
-func NewPaymentHandler(db *gorm.DB, cfg config.Config) *PaymentHandler {
-	return &PaymentHandler{db: db, cfg: cfg}
+func NewPaymentHandler(db *gorm.DB, cfg config.Config, pub queue.Publisher) *PaymentHandler {
+	return &PaymentHandler{db: db, cfg: cfg, pub: pub}
 }
 
 type mockPayRequest struct {
@@ -53,40 +57,36 @@ func (h *PaymentHandler) MockPay(c *gin.Context) {
 		return
 	}
 
-	ref := fmt.Sprintf("MOCK-%d-%d", booking.ID, time.Now().Unix())
-	payment := &domain.Payment{
-		BookingID:   booking.ID,
-		Provider:    "mock-payment",
-		Status:      "paid",
-		ReferenceNo: ref,
-		Amount:      booking.TotalAmount,
-		PaidAt:      time.Now(),
+	idem := strings.TrimSpace(c.GetHeader("Idempotency-Key"))
+	if idem == "" {
+		idem = fmt.Sprintf("payment-process-%d", booking.ID)
 	}
-
-	if err := h.db.Transaction(func(tx *gorm.DB) error {
-		// Replace payment lama (jika ada), simpan payment baru, lalu update status booking.
-		if err := tx.Where("booking_id = ?", booking.ID).Delete(&domain.Payment{}).Error; err != nil {
-			return err
+	if h.pub.Enabled() {
+		err := h.pub.PublishPaymentProcess(context.Background(), queue.PaymentProcessPayload{
+			BookingID: booking.ID,
+			UserID:    userID,
+			Provider:  "mock-payment",
+		}, idem)
+		if err != nil {
+			helper.Error(c, http.StatusServiceUnavailable, "queue unavailable, please retry")
+			return
 		}
-		if err := tx.Create(payment).Error; err != nil {
-			return err
-		}
-		if err := tx.Model(&booking).Update("status", "paid").Error; err != nil {
-			return err
-		}
-		notification := &domain.Notification{
-			UserID: userID,
-			Type:   "payment",
-			Title:  "Payment Success",
-			Body:   fmt.Sprintf("Booking #%d berhasil dibayar.", booking.ID),
-		}
-		return tx.Create(notification).Error
-	}); err != nil {
+		helper.Success(c, http.StatusAccepted, gin.H{
+			"message":         "payment job queued",
+			"booking_id":      booking.ID,
+			"idempotency_key": idem,
+		})
+		return
+	}
+	// Fallback sinkron jika queue tidak aktif.
+	if err := h.processMockSync(userID, &booking); err != nil {
 		helper.Error(c, http.StatusInternalServerError, err.Error())
 		return
 	}
-
-	helper.Success(c, http.StatusCreated, payment)
+	helper.Success(c, http.StatusCreated, gin.H{
+		"message":    "payment processed synchronously",
+		"booking_id": booking.ID,
+	})
 }
 
 // History mengambil riwayat pembayaran milik user login.
@@ -186,7 +186,7 @@ func (h *PaymentHandler) Checkout(c *gin.Context) {
 		helper.Success(c, http.StatusOK, gin.H{
 			"method":      "mock",
 			"booking_id":  booking.ID,
-			"next_action": "call /api/v1/payments/mock/pay to finalize payment",
+			"next_action": "call /api/v1/payments/mock/pay to enqueue payment worker",
 		})
 		return
 	}
@@ -215,4 +215,38 @@ func (h *PaymentHandler) Checkout(c *gin.Context) {
 		"booking_id":      booking.ID,
 		"transaction_amt": booking.TotalAmount,
 	})
+}
+
+func (h *PaymentHandler) processMockSync(userID uint, booking *domain.Booking) error {
+	ref := fmt.Sprintf("MOCK-%d-%d", booking.ID, time.Now().Unix())
+	payment := &domain.Payment{
+		BookingID:   booking.ID,
+		Provider:    "mock-payment",
+		Status:      "paid",
+		ReferenceNo: ref,
+		Amount:      booking.TotalAmount,
+		PaidAt:      time.Now(),
+	}
+
+	if err := h.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("booking_id = ?", booking.ID).Delete(&domain.Payment{}).Error; err != nil {
+			return err
+		}
+		if err := tx.Create(payment).Error; err != nil {
+			return err
+		}
+		if err := tx.Model(booking).Update("status", "paid").Error; err != nil {
+			return err
+		}
+		return tx.Create(&domain.Notification{
+			UserID: userID,
+			Type:   "payment",
+			Title:  "Payment Success",
+			Body:   fmt.Sprintf("Booking #%d berhasil dibayar.", booking.ID),
+		}).Error
+	}); err != nil {
+		log.Printf("sync payment failed: %v", err)
+		return err
+	}
+	return nil
 }

@@ -35,7 +35,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	}
 
 	role := domain.Role(strings.ToLower(req.Role))
-	if role != domain.RoleGuest && role != domain.RoleHost && role != domain.RoleAdmin {
+	if role != domain.RoleGuest && role != domain.RoleHost && role != domain.RoleAdmin && role != domain.RoleSuperAdmin {
 		role = domain.RoleGuest
 	}
 

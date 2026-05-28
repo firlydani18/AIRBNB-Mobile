@@ -5,7 +5,7 @@ VALUES
 ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO roles (name)
-VALUES ('guest'), ('host'), ('admin')
+VALUES ('guest'), ('host'), ('admin'), ('superadmin')
 ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO amenities (name, icon)

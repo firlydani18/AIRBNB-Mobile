@@ -6,9 +6,10 @@ type Role string
 
 const (
 	// Daftar role default aplikasi.
-	RoleGuest Role = "guest"
-	RoleHost  Role = "host"
-	RoleAdmin Role = "admin"
+	RoleGuest      Role = "guest"
+	RoleHost       Role = "host"
+	RoleAdmin      Role = "admin"
+	RoleSuperAdmin Role = "superadmin"
 )
 
 // User menyimpan akun utama aplikasi.
@@ -158,4 +159,19 @@ type UserSetting struct {
 	PushToken       string    `gorm:"size:255" json:"push_token"`
 	UpdatedAt       time.Time `json:"updated_at"`
 	CreatedAt       time.Time `json:"created_at"`
+}
+
+// BackgroundJob menyimpan status lifecycle job async di queue.
+type BackgroundJob struct {
+	ID             uint       `gorm:"primaryKey" json:"id"`
+	IdempotencyKey string     `gorm:"size:160;uniqueIndex;not null" json:"idempotency_key"`
+	JobType        string     `gorm:"size:80;index;not null" json:"job_type"`
+	QueueName      string     `gorm:"size:80;index;not null" json:"queue_name"`
+	Status         string     `gorm:"size:30;index;not null" json:"status"`
+	Attempts       int        `gorm:"default:0" json:"attempts"`
+	LastError      string     `gorm:"type:text" json:"last_error"`
+	Payload        string     `gorm:"type:text" json:"payload"`
+	ProcessedAt    *time.Time `json:"processed_at"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
 }

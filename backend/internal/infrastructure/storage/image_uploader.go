@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/aku/mobile-airbnb/backend/internal/config"
+	"github.com/sony/gobreaker"
 )
 
 type ImageUploader interface {
@@ -22,11 +23,22 @@ type ImageUploader interface {
 }
 
 type uploader struct {
-	cfg config.Config
+	cfg     config.Config
+	client  *http.Client
+	breaker *gobreaker.CircuitBreaker
 }
 
 func NewImageUploader(cfg config.Config) ImageUploader {
-	return &uploader{cfg: cfg}
+	return &uploader{
+		cfg:    cfg,
+		client: &http.Client{Timeout: 8 * time.Second},
+		breaker: gobreaker.NewCircuitBreaker(gobreaker.Settings{
+			Name:        "cloudinary-upload",
+			MaxRequests: 3,
+			Interval:    30 * time.Second,
+			Timeout:     20 * time.Second,
+		}),
+	}
 }
 
 func (u *uploader) Upload(filename string, file io.Reader) (string, error) {
@@ -68,10 +80,13 @@ func (u *uploader) uploadCloudinary(filename string, file io.Reader) (string, er
 	}
 	req.Header.Set("Content-Type", writer.FormDataContentType())
 
-	resp, err := http.DefaultClient.Do(req)
+	respAny, err := u.breaker.Execute(func() (interface{}, error) {
+		return u.client.Do(req)
+	})
 	if err != nil {
 		return "", err
 	}
+	resp := respAny.(*http.Response)
 	defer resp.Body.Close()
 
 	if resp.StatusCode >= 400 {

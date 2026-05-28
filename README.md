@@ -1,71 +1,81 @@
-# Mobile Airbnb (Portfolio Fullstack)
+# Mobile Airbnb
 
-Monorepo ini berisi:
-- `backend`: Golang + Gin + GORM + JWT + PostgreSQL + WebSocket
-- `mobile`: Flutter + Riverpod + Dio + Go Router + Hive
+Monorepo aplikasi mobile booking properti ala Airbnb dengan backend Go dan aplikasi Flutter.
 
-## Fitur yang sudah disiapkan
+## Detail Project
 
-- Auth: register, login, refresh, logout
+### Stack Utama
+- **Backend**: Go, Gin, GORM, PostgreSQL, JWT, WebSocket
+- **Mobile App**: Flutter, Riverpod, Dio, Go Router, Hive
+- **Infra pendukung**: Redis (rate limiting + idempotency), RabbitMQ (queue worker + retry + DLQ)
+
+### Fitur Inti
+- Autentikasi: register, login, refresh token, logout
 - Property: list, detail, create, update, delete
-- Booking: create booking + list booking saya
-- Payment: mock pay + invoice + transaction history
-- Checkout gateway: mock + Midtrans config-based redirect
-- Review: create + list by property
-- Chat: send message + get conversation + WebSocket push
-- User profile: me/update/change password/settings
-- Wishlist + notifications endpoint
-- Upload property image (Cloudinary jika config ada, fallback local `/uploads`)
-- Schema PostgreSQL lengkap + index + relasi
-- Docker backend + PostgreSQL
-- OpenAPI starter docs
+- Booking: create booking dan riwayat booking
+- Payment: mock payment, checkout flow, invoice, history
+- Chat real-time: REST + WebSocket
+- User area: profile, settings, wishlist, notifications
+- Upload gambar properti: Cloudinary (jika dikonfigurasi) atau fallback local `/uploads`
+- Admin queue monitor: statistik queue, daftar job, detail job, retry job
 
-## Struktur Backend (Clean-style Monolith)
+### Reliability & Observability
+- DB connection pooling
+- HTTP timeout dan graceful shutdown
+- Request ID + structured request log
+- Prometheus metrics endpoint
+- Distributed rate limiter berbasis Redis (fallback in-memory)
+- Queue worker end-to-end dengan retry, DLQ, idempotency key
+
+### Struktur Folder
 
 ```txt
 backend/
-├── cmd/api
-├── internal
-│   ├── config
-│   ├── delivery
-│   │   ├── http
-│   │   └── ws
-│   ├── domain
-│   ├── helper
-│   ├── infrastructure
-│   ├── middleware
-│   ├── repository
-│   └── usecase
-├── migrations
-├── docs
-└── scripts
-```
+|- cmd/api
+|- internal
+|  |- config
+|  |- delivery
+|  |- domain
+|  |- infrastructure
+|  |- middleware
+|  |- repository
+|  `- usecase
+|- docs
+|- migrations
+`- scripts
 
-## Struktur Flutter
-
-```txt
 mobile/lib/
-├── config
-├── models
-├── providers
-├── repository
-├── routes
-├── screens
-├── services
-├── shared
-├── theme
-└── widgets
+|- config
+|- core
+|- models
+|- providers
+|- repository
+|- routes
+|- screens
+|- services
+|- shared
+|- theme
+`- widgets
 ```
 
-## Menjalankan dengan Docker
+## Guide Menjalankan Project
+
+### 1) Jalankan dengan Docker (disarankan)
 
 ```bash
 docker compose up --build
 ```
 
-API akan tersedia di `http://localhost:8080`.
+Service utama:
+- Backend API: `http://localhost:8080`
+- RabbitMQ UI: `http://localhost:15672`
 
-## Menjalankan Backend Lokal
+Health & metrics endpoint:
+- `GET /health`
+- `GET /ready`
+- `GET /metrics`
+
+### 2) Jalankan Backend secara lokal
 
 ```bash
 cd backend
@@ -74,7 +84,7 @@ go mod tidy
 go run ./cmd/api
 ```
 
-## Menjalankan Flutter
+### 3) Jalankan Mobile Flutter
 
 ```bash
 cd mobile
@@ -82,49 +92,56 @@ flutter pub get
 flutter run --dart-define=BASE_URL=http://10.0.2.2:8080/api/v1
 ```
 
-## Dummy Account
+> Untuk emulator Android gunakan `10.0.2.2`. Jika pakai device fisik, ganti `BASE_URL` ke IP lokal laptop.
+
+## Konfigurasi Environment
+
+Copy dari `backend/.env.example` lalu sesuaikan nilai di `backend/.env`.
+
+### Wajib untuk local/dev
+- `APP_ENV`
+- `APP_PORT`
+- `DATABASE_URL`
+- `JWT_SECRET`
+
+### Queue, limiter, dan reliability
+- `REDIS_URL`
+- `RABBITMQ_URL`
+- `RATE_LIMIT_PER_MIN`
+- `QUEUE_WORKER_PREFETCH`
+- `QUEUE_MAX_RETRIES`
+- `QUEUE_RETRY_DELAY_MS`
+- `IDEMPOTENCY_TTL_HOURS`
+- `JOB_RETENTION_DAYS`
+- `DB_MAX_OPEN_CONNS`
+- `DB_MAX_IDLE_CONNS`
+- `DB_CONN_MAX_LIFETIME_MIN`
+- `DB_CONN_MAX_IDLE_TIME_MIN`
+- `HTTP_READ_TIMEOUT_SEC`
+- `HTTP_WRITE_TIMEOUT_SEC`
+- `HTTP_IDLE_TIMEOUT_SEC`
+
+### Integrasi eksternal (opsional)
+- Midtrans: `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_MERCHANT_ID`
+- Cloudinary: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET` (opsional key/secret)
+- Firebase: `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`
+
+Jika belum diisi:
+- Payment tetap bisa lewat mode mock
+- Upload image pakai local storage
+- Notifikasi tetap tersimpan di database (in-app)
+
+## Akun Dummy
 
 - Host: `host@demo.com` / `password123`
 - Guest: `guest@demo.com` / `password123`
 
-> Password hash dummy disiapkan di seed SQL untuk keperluan demo portfolio.
+## Dokumentasi API
 
-## Rencana Pengembangan Lanjut
+- OpenAPI: `backend/docs/openapi.yaml`
 
-- OTP, forgot/reset password, Google Sign-In
-- Midtrans webhook finalization
-- Firebase push notification delivery real send
-- Admin dashboard (web/Flutter web)
-- Upload media transform (Cloudinary eager transformation)
-- CI/CD deploy ke Railway/Render/Fly.io
+## Troubleshooting Singkat
 
-## Endpoint tambahan fase 2
-
-- `GET /api/v1/users/me`
-- `PUT /api/v1/users/me`
-- `PUT /api/v1/users/me/password`
-- `GET /api/v1/users/me/settings`
-- `PUT /api/v1/users/me/settings`
-- `GET /api/v1/users/me/wishlist`
-- `POST /api/v1/users/me/wishlist/:propertyId`
-- `DELETE /api/v1/users/me/wishlist/:propertyId`
-- `GET /api/v1/users/me/notifications`
-- `PUT /api/v1/users/me/notifications/:notificationId/read`
-- `POST /api/v1/payments/mock/pay`
-- `POST /api/v1/payments/checkout`
-- `GET /api/v1/payments/history`
-- `GET /api/v1/payments/invoice/:bookingId`
-- `POST /api/v1/files/upload/property-image`
-
-## Manual Config Integrations
-
-Isi file `backend/.env` (lihat `backend/.env.example`) untuk mengaktifkan provider eksternal:
-
-- **Midtrans**: `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_MERCHANT_ID`
-- **Cloudinary**: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_UPLOAD_PRESET` (opsional API key/secret)
-- **Firebase**: `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`
-
-Jika config belum diisi:
-- Payment tetap jalan via `mock payment`
-- Upload image fallback ke local storage (`/uploads`)
-- Notification tetap tersimpan di database (in-app), push external bisa diaktifkan nanti
+- Jika backend gagal konek database, cek `DATABASE_URL` dan service `db` di Docker.
+- Jika queue tidak jalan, cek `RABBITMQ_URL` dan status service RabbitMQ.
+- Jika kena rate limit terlalu cepat, sesuaikan `RATE_LIMIT_PER_MIN`.

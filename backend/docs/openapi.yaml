@@ -83,6 +83,18 @@ paths:
   /api/v1/files/upload/property-image:
     post:
       summary: Upload property image to Cloudinary or local storage
+  /api/v1/admin/queue-stats:
+    get:
+      summary: Get queue depth stats (main/retry/dlq)
+  /api/v1/admin/jobs:
+    get:
+      summary: List async background jobs
+  /api/v1/admin/jobs/{idempotencyKey}:
+    get:
+      summary: Get async background job detail
+  /api/v1/admin/jobs/{idempotencyKey}/retry:
+    post:
+      summary: Requeue failed/dead job
   /api/v1/reviews:
     post:
       summary: Create review

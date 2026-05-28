@@ -1,4 +1,6 @@
 import 'package:go_router/go_router.dart';
+import '../core/role_guard.dart';
+import '../screens/access_denied_screen.dart';
 import '../screens/admin_dashboard_screen.dart';
 import '../screens/booking_history_screen.dart';
 import '../screens/booking_screen.dart';
@@ -38,7 +40,13 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/admin/dashboard',
-      builder: (_, __) => const AdminDashboardScreen(),
+      redirect: (_, __) => RoleGuard.isAdminOrSuperAdmin() ? null : '/home',
+      builder: (_, __) {
+        if (!RoleGuard.isAdminOrSuperAdmin()) {
+          return const AccessDeniedScreen();
+        }
+        return const AdminDashboardScreen();
+      },
     ),
     GoRoute(
       path: '/property/:id',

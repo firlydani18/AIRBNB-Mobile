@@ -1,24 +1,26 @@
 package handler
 
 import (
+	"context"
+	"fmt"
+	"log"
 	"net/http"
 	"time"
 
-	"github.com/aku/mobile-airbnb/backend/internal/domain"
 	"github.com/aku/mobile-airbnb/backend/internal/helper"
+	"github.com/aku/mobile-airbnb/backend/internal/infrastructure/queue"
 	"github.com/aku/mobile-airbnb/backend/internal/usecase"
 	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 )
 
 type BookingHandler struct {
-	uc usecase.BookingUsecase
-	db *gorm.DB
+	uc  usecase.BookingUsecase
+	pub queue.Publisher
 }
 
 // NewBookingHandler membuat handler booking.
-func NewBookingHandler(uc usecase.BookingUsecase, db *gorm.DB) *BookingHandler {
-	return &BookingHandler{uc: uc, db: db}
+func NewBookingHandler(uc usecase.BookingUsecase, pub queue.Publisher) *BookingHandler {
+	return &BookingHandler{uc: uc, pub: pub}
 }
 
 type createBookingRequest struct {
@@ -64,13 +66,14 @@ func (h *BookingHandler) Create(c *gin.Context) {
 		helper.Error(c, http.StatusBadRequest, err.Error())
 		return
 	}
-	// Simpan notifikasi in-app sebagai feedback booking berhasil dibuat.
-	_ = h.db.Create(&domain.Notification{
-		UserID: userID,
-		Type:   "booking",
-		Title:  "Booking Created",
-		Body:   "Booking kamu berhasil dibuat dan menunggu pembayaran.",
-	}).Error
+	// Publikasi job booking.created; worker akan mengurus notifikasi async.
+	idem := fmt.Sprintf("booking-created-%d", booking.ID)
+	if err := h.pub.PublishBookingCreated(context.Background(), queue.BookingCreatedPayload{
+		BookingID: booking.ID,
+		UserID:    userID,
+	}, idem); err != nil {
+		log.Printf("publish booking job failed: %v", err)
+	}
 	helper.Success(c, http.StatusCreated, booking)
 }
 
